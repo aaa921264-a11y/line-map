@@ -1,0 +1,13 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/reel/DfMpBTvh_Yj/
+[Instagram] DfMpBTvh_Yj: Checking post accessibility
+[Instagram] DfMpBTvh_Yj: Downloading webpage
+[info] DfMpBTvh_Yj: Downloading 1 format(s): dash-1488502179793726v+dash-1488501683127109a
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] Destination: out/video.fdash-1488502179793726v.mp4
+[download]   0.0% of    5.44MiB at  Unknown B/s ETA Unknown[download]   0.1% of    5.44MiB at  Unknown B/s ETA Unknown[download]   0.1% of    5.44MiB at    3.33MiB/s ETA 00:01  [download]   0.3% of    5.44MiB at  960.48KiB/s ETA 00:05[download]   0.6% of    5.44MiB at    1.38MiB/s ETA 00:03[download]   1.1% of    5.44MiB at    1.75MiB/s ETA 00:03[download]   2.3% of    5.44MiB at    2.43MiB/s ETA 00:02[download]   4.6% of    5.44MiB at    3.69MiB/s ETA 00:01[download]   9.2% of    5.44MiB at    5.97MiB/s ETA 00:00[download]  18.4% of    5.44MiB at    9.96MiB/s ETA 00:00[download]  36.7% of    5.44MiB at    6.23MiB/s ETA 00:00[download]  73.5% of    5.44MiB at   11.81MiB/s ETA 00:00[download] 100.0% of    5.44MiB at   15.64MiB/s ETA 00:00[download] 100% of    5.44MiB in 00:00:00 at 11.94MiB/s  
+[download] Destination: out/video.fdash-1488501683127109a.m4a
+[download]   0.2% of  461.01KiB at  Unknown B/s ETA Unknown[download]   0.7% of  461.01KiB at  Unknown B/s ETA Unknown[download]   1.5% of  461.01KiB at    3.09MiB/s ETA 00:00  [download]   3.3% of  461.01KiB at  992.84KiB/s ETA 00:00[download]   6.7% of  461.01KiB at    1.38MiB/s ETA 00:00[download]  13.7% of  461.01KiB at    1.80MiB/s ETA 00:00[download]  27.5% of  461.01KiB at    2.49MiB/s ETA 00:00[download]  55.3% of  461.01KiB at    3.83MiB/s ETA 00:00[download] 100.0% of  461.01KiB at    2.30MiB/s ETA 00:00[download] 100% of  461.01KiB in 00:00:00 at 1.44MiB/s   
+[Merger] Merging formats into "out/video.mp4"
+Deleting original file out/video.fdash-1488501683127109a.m4a (pass -k to keep)
+Deleting original file out/video.fdash-1488502179793726v.mp4 (pass -k to keep)

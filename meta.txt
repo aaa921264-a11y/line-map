@@ -1,0 +1,23 @@
+title: Video by kwons_en
+description: 剪好一支片，最累的常常不是剪，是找音效。
+
+一個關門聲翻了十幾個網站，下載下來不是不像，就是放上去慢半拍。等你終於配好，半天也過去了。
+
+現在這件事可以交給 Claude：
+
+Openverse — 五百多萬個開放授權音效，Claude 自己搜、自己下載、自己放上去。
+MMAudio — 把影片丟進去，它看畫面，生出跟動作對得上的聲音。
+Earshot — 讓 Claude 聽得到。配完自己聽一遍，抓出沒對到畫面、太大聲的地方，再自己改。
+
+你要做的，只剩下看成品。
+
+三個工具的安裝步驟、可以直接貼給 Claude 的指令，我都整理好了。留言「音效」，我私訊給你 👇🏽
+
+#claude #claudecode #剪片 #音效 #ai工具
+uploader: Kwon 永誠｜AI Agent 企業導入顧問
+upload_date: 20261101
+duration: None
+view_count: None
+like_count: 2284
+comment_count: 5969
+webpage_url: https://www.instagram.com/reel/DfMpBTvh_Yj/
