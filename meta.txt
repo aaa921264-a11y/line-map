@@ -1,0 +1,23 @@
+title: Video by life.coach.mtcity
+description: 感謝黃仁勳！NVIDIA 開放 100 多個模型、400 多個技能包免費用
+
+我實際測過一輪，最實用的是這兩類：
+
+01 開源模型
+大型企業內部的 AI 趨勢，裝在自己公司裡，資料不用送出去。
+提醒：這些模型以試用為主，不是用來做生意的，資料也會進 NVIDIA 的雲端，機密先別丟進去。
+
+02 資安工具
+網路上的技能包，每 4 個就有 1 個有漏洞，裝之前先用 SkillSpector 掃一遍。
+
+👇 留言「nemo」
+我把安裝指令跟資源清單傳給你
+
+#NVIDIA #ChatGPT #AI工具 #Claude #開源
+uploader: Rand 林鴻仁 ｜ 好日子 AI
+upload_date: 20261023
+duration: None
+view_count: None
+like_count: 2773
+comment_count: 4535
+webpage_url: https://www.instagram.com/reel/De1UihACGPs/
