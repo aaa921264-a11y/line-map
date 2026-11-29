@@ -1,0 +1,22 @@
+title: Post by kwons_en
+description: 每個月付好幾個 AI 訂閱？先看看黃仁勳放出來的這幾個。
+
+NVIDIA 這兩年把很多模型和工具公開給大家免費用，我挑了 4 個最實用的：
+
+🔍 SkillSpector｜幫 Claude Code 裝技能包之前，先丟給它掃。NVIDIA 研究了四萬多個技能包，大約每 4 個就有 1 個有漏洞。
+🎥 NVIDIA Broadcast｜錄影、直播、開會神器。去雜音、去背，看稿的時候還能讓你看起來在看鏡頭。
+💬 Parakeet｜開源的語音轉文字模型，丟錄音進去就打成字，可以商用。
+🧠 AI Workbench｜拿你自己的資料，訓練出你自己的模型版本。全部在自己電腦跑，資料不用上傳雲端，很適合公司用。
+
+Broadcast 和 AI Workbench 需要 NVIDIA 的 RTX 顯卡，另外兩個一般電腦就能試。
+
+4 個工具的下載連結和指令我都整理好了，留言「NVIDIA」，我私訊給你 👇🏽
+
+#nvidia #黃仁勳 #ai工具 #免費工具 #claudecode
+uploader: Kwon 永誠｜AI Agent 企業導入顧問
+upload_date: 20261031
+duration: None
+view_count: None
+like_count: 9061
+comment_count: 4834
+webpage_url: https://www.instagram.com/p/DfJzzOQGIax/?img_index=6

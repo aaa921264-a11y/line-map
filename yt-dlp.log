@@ -1,0 +1,21 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/p/DfJzzOQGIax/?img_index=6
+[Instagram] DfJzzOQGIax: Checking post accessibility
+[Instagram] DfJzzOQGIax: Downloading webpage
+[download] Downloading playlist: Post by kwons_en
+[info] Writing playlist metadata as JSON to: out/video.info.json
+[Instagram] Playlist Post by kwons_en: Downloading 6 items of 6
+[download] Downloading item 1 of 6
+ERROR: [Instagram] DfJzzBlmCKG: No video formats found!; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[download] Downloading item 2 of 6
+ERROR: [Instagram] DfJzzBwGDiD: No video formats found!; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[download] Downloading item 3 of 6
+ERROR: [Instagram] DfJzzBwGF7m: No video formats found!; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[download] Downloading item 4 of 6
+ERROR: [Instagram] DfJzzBwGJxb: No video formats found!; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[download] Downloading item 5 of 6
+ERROR: [Instagram] DfJzzBtmHvZ: No video formats found!; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[download] Downloading item 6 of 6
+ERROR: [Instagram] DfJzzB5mMcT: No video formats found!; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[info] Writing updated playlist metadata as JSON to: out/video.info.json
+[download] Finished downloading playlist: Post by kwons_en
