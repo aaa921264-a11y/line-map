@@ -1,0 +1,18 @@
+title: Video by aicreator_dae
+description: Claude 剪片，是聋的 🔇
+音效放哪一格、要多大声，它听不到，观众却一秒就听得出来
+没有耳朵会出四层问题：慢半拍、盖过人声、怕侵权、配音得自己录
+这三个工具，一个管一层：
+Earshot 听音轨、检查位置和音量（开源免费）
+Openverse 找免版权声音
+ElevenLabs 生成音效、复制你的声音
+留言「Sound」，安装步骤和提示词 PDF 私讯发给你 📩
+
+#ClaudeCode #AI剪辑 #音效 #短视频剪辑 #ElevenLabs AI工具
+uploader: Dae | AI 创作者
+upload_date: 20261116
+duration: None
+view_count: None
+like_count: 179
+comment_count: 425
+webpage_url: https://www.instagram.com/reel/DfzzXcaykVj/

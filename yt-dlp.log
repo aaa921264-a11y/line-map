@@ -1,0 +1,13 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/reel/DfzzXcaykVj/
+[Instagram] DfzzXcaykVj: Checking post accessibility
+[Instagram] DfzzXcaykVj: Downloading webpage
+[info] DfzzXcaykVj: Downloading 1 format(s): dash-2392756824826526v+dash-2392756541493221a
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] Destination: out/video.fdash-2392756824826526v.mp4
+[download]   0.1% of    1.77MiB at   40.35KiB/s ETA 00:44[download]   0.2% of    1.77MiB at  117.90KiB/s ETA 00:15[download]   0.4% of    1.77MiB at  258.03KiB/s ETA 00:07[download]   0.8% of    1.77MiB at  395.41KiB/s ETA 00:04[download]   1.7% of    1.77MiB at  412.66KiB/s ETA 00:04[download]   3.5% of    1.77MiB at  577.06KiB/s ETA 00:03[download]   7.0% of    1.77MiB at  874.44KiB/s ETA 00:01[download]  14.0% of    1.77MiB at    1.35MiB/s ETA 00:01[download]  28.2% of    1.77MiB at    2.25MiB/s ETA 00:00[download]  56.4% of    1.77MiB at    3.83MiB/s ETA 00:00[download] 100.0% of    1.77MiB at    6.04MiB/s ETA 00:00[download] 100% of    1.77MiB in 00:00:00 at 3.52MiB/s   
+[download] Destination: out/video.fdash-2392756541493221a.m4a
+[download]   0.3% of  382.06KiB at  Unknown B/s ETA Unknown[download]   0.8% of  382.06KiB at    1.18MiB/s ETA 00:00  [download]   1.8% of  382.06KiB at    1.30MiB/s ETA 00:00[download]   3.9% of  382.06KiB at  385.45KiB/s ETA 00:00[download]   8.1% of  382.06KiB at  574.04KiB/s ETA 00:00[download]  16.5% of  382.06KiB at  724.09KiB/s ETA 00:00[download]  33.2% of  382.06KiB at  995.67KiB/s ETA 00:00[download]  66.7% of  382.06KiB at    1.50MiB/s ETA 00:00[download] 100.0% of  382.06KiB at    1.98MiB/s ETA 00:00[download] 100% of  382.06KiB in 00:00:00 at 1.04MiB/s   
+[Merger] Merging formats into "out/video.mp4"
+Deleting original file out/video.fdash-2392756541493221a.m4a (pass -k to keep)
+Deleting original file out/video.fdash-2392756824826526v.mp4 (pass -k to keep)
