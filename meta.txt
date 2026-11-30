@@ -1,0 +1,10 @@
+title: Video by ai_action.zs
+description: 留言「AI指揮」我把資訊分享給你
+#張森 #台中AI課程 #ai
+uploader: 張森
+upload_date: 20261127
+duration: None
+view_count: None
+like_count: 17
+comment_count: 32
+webpage_url: https://www.instagram.com/reel/DgPtxKAgJHE/
