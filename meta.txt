@@ -1,0 +1,26 @@
+title: 8.7K views · 340 reactions | 別再直接把 PDF 丟給 Claude 了😨你的Claude額度就是這樣燒光的 你以為 AI 只是在讀文字，但文件裡的圖片、複雜排版 甚至是你根本不需要的資訊，都可能增加 Token 消耗😱 其實微軟早就推出了一個完全免費的開源工具 它可以直接幫你轉換：PDF 文件、Word 、PowerPoint 簡報、Excel 試算表 將原本複雜的文件，轉換成乾淨、有結構的 Markdown 格式 減少不必要的資訊處理！ 我已經把以下內容全部整理好了👇🏻 微軟免費開源工具連結+安裝教學+Claude Code MCP 串接步驟 以及4 個可直接複製的實用提示詞 💬 底下留言「PDF」，我把完整教學傳給你！ #claude #pdf #token #claudecode #額度 | Lynexaai
+description: 別再直接把 PDF 丟給 Claude 了😨你的Claude額度就是這樣燒光的
+
+你以為 AI 只是在讀文字，但文件裡的圖片、複雜排版
+甚至是你根本不需要的資訊，都可能增加 Token 消耗😱
+
+其實微軟早就推出了一個完全免費的開源工具
+
+它可以直接幫你轉換：PDF 文件、Word 、PowerPoint 簡報、Excel 試算表
+
+將原本複雜的文件，轉換成乾淨、有結構的 Markdown 格式
+減少不必要的資訊處理！
+
+我已經把以下內容全部整理好了👇🏻
+微軟免費開源工具連結+安裝教學+Claude Code MCP 串接步驟
+以及4 個可直接複製的實用提示詞
+
+💬 底下留言「PDF」，我把完整教學傳給你！
+#claude #pdf #token #claudecode #額度
+uploader: Lynexaai
+upload_date: 20261129
+duration: 49.133
+view_count: 29782
+like_count: None
+comment_count: None
+webpage_url: https://m.facebook.com/watch/?v=1812298146520155&_rdr
