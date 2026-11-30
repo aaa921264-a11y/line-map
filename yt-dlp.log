@@ -1,0 +1,23 @@
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/p/DgXXr1doy7z/?img_index=5
+[Instagram] DgXXr1doy7z: Checking post accessibility
+[Instagram] DgXXr1doy7z: Downloading webpage
+[download] Downloading playlist: Post by ai_action.zs
+[info] Writing playlist metadata as JSON to: out/video.info.json
+[Instagram] Playlist Post by ai_action.zs: Downloading 7 items of 7
+[download] Downloading item 1 of 7
+ERROR: [Instagram] DgXXWW_tkHe: No video formats found!; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[download] Downloading item 2 of 7
+ERROR: [Instagram] DgXXWXAhL7K: No video formats found!; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[download] Downloading item 3 of 7
+ERROR: [Instagram] DgXXWYTpZjo: No video formats found!; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[download] Downloading item 4 of 7
+ERROR: [Instagram] DgXXWZKhXV0: No video formats found!; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[download] Downloading item 5 of 7
+ERROR: [Instagram] DgXXWYiJS7j: No video formats found!; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[download] Downloading item 6 of 7
+ERROR: [Instagram] DgXXWZFgR8n: No video formats found!; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[download] Downloading item 7 of 7
+ERROR: [Instagram] DgXXWaNhWp-: No video formats found!; please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
+[info] Writing updated playlist metadata as JSON to: out/video.info.json
+[download] Finished downloading playlist: Post by ai_action.zs

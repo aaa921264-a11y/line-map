@@ -1,0 +1,15 @@
+title: Post by ai_action.zs
+description: 老闆的決定，常常找不到人商量
+
+跟員工說怕動搖軍心，跟家人說怕他們擔心。
+讓 ChatGPT 先想清楚怎樣才算做好：先問清楚、講出你沒想到的、替你找漏洞。
+5 組提示詞都在輪播裡，複製就能用。
+
+#新流行銷 #創業 #老闆 #AI工具 #ChatGPT提示詞
+uploader: 張森
+upload_date: 20261130
+duration: None
+view_count: None
+like_count: 3
+comment_count: 0
+webpage_url: https://www.instagram.com/p/DgXXr1doy7z/?img_index=5
