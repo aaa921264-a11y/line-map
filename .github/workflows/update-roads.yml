@@ -33,6 +33,9 @@ jobs:
         run: |
           osmium tags-filter taiwan.osm.pbf w/highway -o roads.osm.pbf --overwrite
           osmium export roads.osm.pbf -f geojsonseq --geometry-types=linestring -o roads.geojsonseq --overwrite
+          # 限高點(地下道口、涵洞口的限高門架、限高標誌)
+          osmium tags-filter taiwan.osm.pbf n/maxheight n/barrier=height_restrictor -o limits.osm.pbf --overwrite
+          osmium export limits.osm.pbf -f geojsonseq --geometry-types=point -o limits.geojsonseq --overwrite
 
       - name: 切成地圖區塊
         run: |
@@ -60,6 +63,42 @@ jobs:
               'unclassified': 'c', 'residential': 'c', 'living_street': 'c', 'road': 'c',
           }
           NAMED_ONLY = {'service': 'd', 'track': 'd'}           # driveways and farm tracks only when they have a name
+          # v10.62 升空車路線:先在桃園試做路寬、限高、單行道;範圍外維持原樣
+          ATTR_BBOX = (24.58, 120.97, 25.13, 121.48)            # S, W, N, E
+          EST = {'motorway': 7, 'trunk': 7, 'primary': 8, 'secondary': 7, 'tertiary': 6,
+                 'motorway_link': 4, 'trunk_link': 4, 'primary_link': 4, 'secondary_link': 4, 'tertiary_link': 4,
+                 'unclassified': 4.5, 'residential': 6, 'living_street': 3, 'road': 4, 'service': 3.5, 'track': 3}
+
+          def num(v):
+              import re
+              m = re.match(r'\s*([0-9]+(?:[.,][0-9]+)?)\s*(m|公尺)?\s*$', str(v or ''))
+              return float(m.group(1).replace(',', '.')) if m else None
+
+          def in_attr(pts):
+              s, w, n, e = ATTR_BBOX
+              return any(s <= y <= n and w <= x <= e for x, y in pts)
+
+          def attrs(tags, hw, name):
+              """路寬 w(公尺)、來源 q(o=OSM 路寬、l=車道數推算、e=依道路種類推估)、單行 o、隧道/橋 t、限高 h"""
+              a = {}
+              w = num(tags.get('width')) or num(tags.get('est_width'))
+              lanes = num(tags.get('lanes'))
+              if w and 1.5 <= w <= 60: a['w'], a['q'] = round(w, 1), 'o'
+              elif lanes and 1 <= lanes <= 12: a['w'], a['q'] = round(max(3.0, lanes * 3.0), 1), 'l'
+              else:
+                  e = EST.get(hw, 4)
+                  if hw in ('residential', 'unclassified'):
+                      e = 2.8 if '弄' in name else 3.5 if '巷' in name else (e if name else 3.0)
+                  if hw == 'track' and tags.get('tracktype') == 'grade1': e = 3.5
+                  a['w'], a['q'] = e, 'e'
+              ow = tags.get('oneway')
+              if ow in ('yes', 'true', '1'): a['o'] = 1
+              elif ow == '-1': a['o'] = -1
+              if tags.get('tunnel') in ('yes', 'culvert', 'building_passage') or tags.get('covered') == 'yes': a['t'] = 1
+              elif tags.get('bridge') and tags.get('bridge') != 'no': a['t'] = 2
+              h = num(tags.get('maxheight'))
+              if h and 1 <= h <= 10: a['h'] = round(h, 2)
+              return a
 
           def features(path):
               with open(path, encoding='utf-8') as f:
@@ -94,9 +133,10 @@ jobs:
               by = collections.defaultdict(list)
               out = []
               for r in roads:
-                  if r['n']: by[(r['n'], r['c'])].append(r)
+                  a = r.get('a') or {}
+                  if r['n'] and not a.get('o'): by[(r['n'], r['c'], json.dumps(a, sort_keys=True))].append(r)
                   else: out.append(r)
-              for (n, c), rs in by.items():
+              for (n, c, aj), rs in by.items():
                   parts = [r['p'] for r in rs]
                   ends = collections.defaultdict(list)
                   for i, p in enumerate(parts): ends[tuple(p[0])].append(i); ends[tuple(p[-1])].append(i)
@@ -117,7 +157,9 @@ jobs:
                                       line = (q[:-1] if tuple(q[-1]) == end else q[::-1][:-1]) + line
                                   used[j] = True; grown = True; break
                               if grown: break
-                      out.append({'n': n, 'c': c, 'p': line})
+                      m = {'n': n, 'c': c, 'p': line}
+                      if aj != '{}': m['a'] = json.loads(aj)
+                      out.append(m)
               return out
 
           def main():
@@ -130,12 +172,18 @@ jobs:
                   tags = props.get('tags', props)
                   hw, name = tags.get('highway'), (tags.get('name') or '').strip()
                   c = CLASS.get(hw) or (NAMED_ONLY.get(hw) if name else None)
+                  lines0 = [g.get('coordinates')] if g.get('type') == 'LineString' else g.get('coordinates', []) if g.get('type') == 'MultiLineString' else []
+                  if not c and hw == 'track' and any(in_attr(l) for l in lines0 if l): c = 'd'   # 桃園:沒有路名的產業道路也收
                   if not c: skipped += 1; continue
                   lines = [g['coordinates']] if g.get('type') == 'LineString' else g.get('coordinates', []) if g.get('type') == 'MultiLineString' else []
                   for ln in lines:
                       pts = [(round(x, 6), round(y, 6)) for x, y, *_ in ln]
                       if len(pts) < 2 or not any(S <= y <= N and W <= x <= E for x, y in pts): continue
-                      roads.append({'n': name, 'c': c, 'p': pts})
+                      r = {'n': name, 'c': c, 'p': pts}
+                      if in_attr(pts):
+                          r['a'] = attrs(tags, hw, name)
+                          if r['a'].get('o') == -1: r['p'] = pts[::-1]; r['a']['o'] = 1   # 單行一律存成「沿著點的順序走」
+                      roads.append(r)
               roads = merge(roads)
               for r in roads: r['p'] = [[round(x, 5), round(y, 5)] for x, y in simplify(r['p'], 2.0)]
               for i, r in enumerate(roads): r['i'] = i
@@ -157,7 +205,7 @@ jobs:
                   if r['n']:
                       e = names.setdefault(r['n'], set())
                       e.update(f'm{a}_{b}' for a, b in cells(r, MCELL)) if r['c'] == 'a' else e.update(f'{a}_{b}' for a, b in keys)
-              pack = lambda rs: json.dumps({'roads': [{'i': r['i'], 'n': r['n'], 'c': r['c'], 'p': r['p']} for r in rs]}, ensure_ascii=False, separators=(',', ':'))
+              pack = lambda rs: json.dumps({'roads': [dict({'i': r['i'], 'n': r['n'], 'c': r['c'], 'p': r['p']}, **(r.get('a') or {})) for r in rs]}, ensure_ascii=False, separators=(',', ':'))
               for f in os.listdir(out):
                   if f[:2] in ('t_', 'm_', 'n_') and f.endswith('.json') or f in ('major.json', 'names.json'): os.remove(os.path.join(out, f))
               sizes, msizes = {}, {}
@@ -173,6 +221,17 @@ jobs:
                        'bbox': [S, W, N, E], 'cell': CELL, 'tiles': sorted(sizes), 'mcell': MCELL, 'mtiles': sorted(msizes), 'nshard': NSHARD,
                        'roads': len(roads), 'named': len(names)}
               open(os.path.join(out, 'index.json'), 'w', encoding='utf-8').write(json.dumps(index, ensure_ascii=False, separators=(',', ':')))
+              # 限高點:全台一個小檔 [[經度, 緯度, 限高公尺], ...]
+              lim = []
+              if len(sys.argv) > 3 and os.path.exists(sys.argv[3]):
+                  for ft in features(sys.argv[3]):
+                      t = (ft.get('properties') or {}); t = t.get('tags', t); g = ft.get('geometry') or {}
+                      h = num(t.get('maxheight'))
+                      if g.get('type') == 'Point' and h and 1 <= h <= 10:
+                          x, y = g['coordinates'][:2]; lim.append([round(x, 5), round(y, 5), round(h, 2)])
+              open(os.path.join(out, 'limits.json'), 'w', encoding='utf-8').write(json.dumps({'h': lim}, separators=(',', ':')))
+              index['limits'] = len(lim); index['attr_bbox'] = list(ATTR_BBOX)
+              open(os.path.join(out, 'index.json'), 'w', encoding='utf-8').write(json.dumps(index, ensure_ascii=False, separators=(',', ':')))
               tot = (sum(sizes.values()) + sum(msizes.values())) / 1024 / 1024
               print(f'{len(roads)} 條道路({len(names)} 個路名);{len(sizes)} 個區塊 + {len(msizes)} 個主要道路區塊,合計 {tot:.1f} MB,'
                     f'最大 {max(sizes.values(), default=0)/1024:.0f} KB / 主要 {max(msizes.values(), default=0)/1024:.0f} KB;略過 {skipped} 條非車道')
@@ -181,7 +240,7 @@ jobs:
               main()
           PY
           cp roads/index.json /tmp/old-roads.json 2>/dev/null || true
-          python3 build_road_tiles.py roads.geojsonseq roads
+          python3 build_road_tiles.py roads.geojsonseq roads limits.geojsonseq
 
       - name: 存回 repo
         run: |
