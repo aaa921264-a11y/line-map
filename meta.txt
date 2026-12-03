@@ -1,0 +1,30 @@
+title: 138K views · 1K reactions | 大廠和大神自己在用的 AI 設定，都開源了 👇 五包都能裝進 Claude Code ① Matt Pocock：/grill-me 讓 AI 開工前先一題一題問你 ② Anthropic 的 Addy Osmani：規格 → 小任務 → 每塊先寫測試 → 審過才上線 ③ Obsidian 執行長 kepano：AI 會寫雙向連結、Bases 資料表、Canvas 白板 ④ Cloudflare：每個漏洞疑點交給另一個 agent 試著推翻，推不翻才進報告 ⑤ Google GitHub 上的大象金魚模型：金魚不看舊對話，專抓沒寫出來的假設 先存起來，下次開專案前用得到。 GitHub 搜尋： mattpocock/skills addyosmani/agent-skills kepano/obsidian-skills cloudflare/security-audit-skill google/elephant-goldfish-model 畫面來源：Matt Pocock（YouTube）、Elephant-Goldfish Model 官方、Addy Osmani、Obsidian 官方、GitHub 追蹤 @ai.lanrenbao 看更多 #ClaudeCode #AI工具 #AIskills #程式設計 #AI懶人報 | AI懶人報
+description: 大廠和大神自己在用的 AI 設定，都開源了 👇 五包都能裝進 Claude Code
+
+① Matt Pocock：/grill-me 讓 AI 開工前先一題一題問你
+② Anthropic 的 Addy Osmani：規格 → 小任務 → 每塊先寫測試 → 審過才上線
+③ Obsidian 執行長 kepano：AI 會寫雙向連結、Bases 資料表、Canvas 白板
+④ Cloudflare：每個漏洞疑點交給另一個 agent 試著推翻，推不翻才進報告
+⑤ Google GitHub 上的大象金魚模型：金魚不看舊對話，專抓沒寫出來的假設
+
+先存起來，下次開專案前用得到。
+
+GitHub 搜尋：
+mattpocock/skills
+addyosmani/agent-skills
+kepano/obsidian-skills
+cloudflare/security-audit-skill
+google/elephant-goldfish-model
+
+畫面來源：Matt Pocock（YouTube）、Elephant-Goldfish Model 官方、Addy Osmani、Obsidian 官方、GitHub
+
+追蹤 @ai.lanrenbao 看更多
+
+#ClaudeCode #AI工具 #AIskills #程式設計 #AI懶人報
+uploader: AI懶人報
+upload_date: 20261113
+duration: 78.7
+view_count: 57446
+like_count: None
+comment_count: None
+webpage_url: https://m.facebook.com/watch/?v=1140951188718305&_rdr
