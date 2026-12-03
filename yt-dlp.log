@@ -1,0 +1,8 @@
+[generic] Extracting URL: https://www.instagram.com/share/BAnPeWJlKv
+[generic] BAnPeWJlKv: Downloading webpage
+[redirect] Following redirect to https://www.instagram.com/reel/DgH48AXgEm2/?fqnt=NDJvb3BxMnI0MWVs
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/reel/DgH48AXgEm2/?fqnt=NDJvb3BxMnI0MWVs
+[Instagram] DgH48AXgEm2: Checking post accessibility
+[Instagram] DgH48AXgEm2: Downloading webpage
+ERROR: [Instagram] DgH48AXgEm2: Instagram sent an empty media response. Check if this post is accessible in your browser without being logged-in. If it is not, then use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Otherwise, if the post is accessible in browser without being logged-in, please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
