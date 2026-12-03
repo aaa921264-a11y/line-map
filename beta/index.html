@@ -761,7 +761,7 @@ button,a,summary,label,[data-rec],[data-ss]{-webkit-tap-highlight-color:transpar
 (function(){
 'use strict';
 const HAS_ROADS = false;
-const SITE_BUILD = "20261122-183903";
+const SITE_BUILD = "20261204-001739";
 const DATA_BASE_OVERRIDE = '../';
 const MAP_REGION = { name: '台灣', s: 21.85, n: 26.45, w: 118.15, e: 122.05 };
 const MAP_COUNTIES = [["基隆市", 25.11, 121.72], ["臺北市", 25.06, 121.56], ["新北市", 24.98, 121.62], ["桃園市", 24.93, 121.22], ["新竹市", 24.8, 120.97], ["新竹縣", 24.7, 121.15], ["苗栗縣", 24.5, 120.9], ["臺中市", 24.2, 120.85], ["彰化縣", 23.99, 120.48], ["南投縣", 23.85, 120.95], ["雲林縣", 23.7, 120.38], ["嘉義市", 23.48, 120.45], ["嘉義縣", 23.42, 120.6], ["臺南市", 23.15, 120.3], ["高雄市", 22.9, 120.5], ["屏東縣", 22.55, 120.62], ["宜蘭縣", 24.62, 121.62], ["花蓮縣", 23.75, 121.42], ["臺東縣", 22.95, 121.1], ["澎湖縣", 23.57, 119.6], ["金門縣", 24.44, 118.35], ["連江縣", 26.16, 119.95]];
@@ -991,6 +991,20 @@ function rebuildPoles(){
   S.poles = out;
 }
 
+// 下載到新的台電資料時只加新的那些,不把已經載入的全部重算
+function addBaseSets(sets){
+  if(S.poleDocs.length || S.polesets.length) return rebuildPoles();
+  const fresh = [];
+  sets.forEach(s => { for(const p of expandSet(s)) fresh.push(p); });
+  fresh.forEach(p => S.poleById.set(p.id, p));
+  fresh.forEach(p => {
+    p._prev = p.prev ? S.poleById.get(p.prev) || null : null;
+    if(!p._p && hasLoc(p)) p._p = TPC.toPlane(p.lat, p.lng);
+    let a = S.byLine.get(p.line); if(!a) S.byLine.set(p.line, a = []); a.push(p);
+  });
+  S.poles = S.poles.concat(fresh);
+}
+
 // a line saved to the database: plain fields only (a base set carries plane x/y for speed)
 function cleanSet(set){
   return { id: set.id, line: set.line, source: set.source || (set.base ? '台電開放資料「台灣電力公司桃園市電桿坐標及桿號」' : ''), importedAt: set.importedAt || today(),
@@ -1146,14 +1160,20 @@ function photoInUse(id){
       || S.worklogs.some(w => (w.photos || []).includes(id))
       || S.polephotos.some(w => (w.photos || []).includes(id));
 }
+const ZH_COLL = new Intl.Collator('zh-Hant');
+let metaSorted = null;   // 全台線路名稱排好一次就重複用
 function allLines(){
-  const s = new Set();
-  KINDS.forEach(k => { if(k !== 'poles') S[k].forEach(o => { if(o.line) s.add(o.line); }); });
-  S.poleDocs.forEach(o => { if(o.line) s.add(o.line); });
-  S.polesets.forEach(o => { if(o.line) s.add(o.line); });
-  if(typeof LINE_META !== 'undefined') LINE_META.forEach((v, n) => s.add(n));
+  const s = new Set(), meta = typeof LINE_META !== 'undefined' ? LINE_META : new Map();
+  const add = n => { if(n && !meta.has(n)) s.add(n); };
+  KINDS.forEach(k => { if(k !== 'poles') S[k].forEach(o => add(o.line)); });
+  S.poleDocs.forEach(o => add(o.line));
+  S.polesets.forEach(o => add(o.line));
+  if(!metaSorted || metaSorted.size !== meta.size) metaSorted = { size: meta.size, list: Array.from(meta.keys()).sort(ZH_COLL.compare) };
+  const all = s.size ? metaSorted.list.concat(Array.from(s)).sort(ZH_COLL.compare) : metaSorted.list;
   const preset = (S.settings.lines || []).filter(Boolean);
-  return preset.concat(Array.from(s).filter(n => !preset.includes(n)).sort((a, b) => a.localeCompare(b, 'zh-Hant')));
+  if(!preset.length) return all.slice();
+  const first = new Set(preset);
+  return preset.concat(all.filter(n => !first.has(n)));
 }
 function findPole(line, no){
   if(!no) return null;
@@ -1216,7 +1236,7 @@ function unpackLine(l){
   const id = lineId(l.name);
   const poles = l.poles.map((q, i) => {
     const ll = TPC.fromPlane(q[1], q[2]);
-    return { i: id + '-' + i, n: q[0], la: +ll.lat.toFixed(7), lo: +ll.lng.toFixed(7), c: q[3] ? q[3].replace(/^(\w{5})(\w+)$/, '$1 $2') : '', p: q[4] >= 0 ? id + '-' + q[4] : null,
+    return { i: id + '-' + i, n: q[0], la: Math.round(ll.lat * 1e7) / 1e7, lo: Math.round(ll.lng * 1e7) / 1e7, c: q[3] ? q[3].replace(/^(\w{5})(\w+)$/, '$1 $2') : '', p: q[4] >= 0 ? id + '-' + q[4] : null,
       o: i, k: q[5], f: LINE_FORMS[q[6]] || '', x: q[1], y: q[2] };
   });
   return { id, line: l.name, base: true, poles };
@@ -1224,8 +1244,9 @@ function unpackLine(l){
 function loadChunk(fi){
   if(!chunkLoads.has(fi)){
     const p = fetch((typeof DATA_BASE !== 'undefined' ? DATA_BASE : '') + LINE_FILES[fi]).then(r => { if(!r.ok) throw new Error(r.status); return r.json(); }).then(j => {
-      j.lines.forEach(l => { if(!S.basesets.some(s => s.line === l.name)) S.basesets.push(unpackLine(l)); });
-      rebuildPoles();
+      const added = [];
+      j.lines.forEach(l => { if(!S.basesets.some(s => s.line === l.name)){ const set = unpackLine(l); S.basesets.push(set); added.push(set); } });
+      addBaseSets(added);
       if(typeof onLinesLoaded === 'function') onLinesLoaded();
     }).catch(err => { chunkLoads.delete(fi); toast('電桿資料下載失敗,請確認網路後再試'); throw err; });
     chunkLoads.set(fi, p);
@@ -1764,7 +1785,7 @@ const LMap = {
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
       if(canMove(e)){ try{ svg.setPointerCapture(e.pointerId); }catch(err){} }
       if(pts.size === 1) moved = 0;
-      if(pts.size === 2 && canMove(e)){ const [a, b] = Array.from(pts.values()); pinch = { d: dist(a, b) || 1, mpp: this.mpp }; moved = 99; }
+      if(pts.size === 2 && canMove(e)){ const [a, b] = Array.from(pts.values()); pinch = { d: dist(a, b) || 1, mpp: this.mpp, r: svg.getBoundingClientRect() }; moved = 99; }
     });
     svg.addEventListener('pointermove', e => {
       const p = pts.get(e.pointerId); if(!p) return;
@@ -1776,7 +1797,7 @@ const LMap = {
         if(moved < 6) return;
         this.cx -= dx * this.mpp; this.cy += dy * this.mpp; this.fast();
       } else if(pts.size === 2 && pinch){
-        const [a, b] = Array.from(pts.values()), r = svg.getBoundingClientRect();
+        const [a, b] = Array.from(pts.values()), r = pinch.r;
         const target = pinch.mpp * pinch.d / (dist(a, b) || 1);
         const sx = (a.x + b.x) / 2 - r.left, sy = (a.y + b.y) / 2 - r.top, [px, py] = this.toPlane(sx, sy);
         this.mpp = Math.min(4000, Math.max(0.12, target));
@@ -2081,6 +2102,7 @@ const LMap = {
     const order = { a: 3, b: 2, c: 1, d: 0 };
     vis.sort((a, b) => order[a.c] - order[b.c]);
     let casing = '', fill = '';
+    const groups = new Map();   // 同一等級的街道合成一條路徑,畫面元件少很多
     vis.forEach(r => {
       let d = '', last = null, best = null;
       r.pp.forEach(([x, y]) => {
@@ -2096,10 +2118,12 @@ const LMap = {
       });
       if(!d) return;
       const hi = this.hiRoad && r.n === this.hiRoad ? ' hi' : '';
-      casing += '<path class="road-e road-' + r.c + hi + '" d="' + d + '"/>';
-      fill += '<path class="road road-' + r.c + hi + '" d="' + d + '"/>';
+      const gk = r.c + hi, g = groups.get(gk); if(g) g.push(d); else groups.set(gk, [d]);
       if(r.n && best && m <= (r.c === 'c' ? 6 : 14)) roadLabels.push(Object.assign({ text: r.n, c: r.c }, best));
     });
+    groups.forEach((ds, k) => { const d = ds.join('');
+      casing += '<path class="road-e road-' + k + '" d="' + d + '"/>';
+      fill += '<path class="road road-' + k + '" d="' + d + '"/>'; });
     return casing + fill;
   },
   placeLabels(list, roadLabels){
@@ -4139,8 +4163,7 @@ function bootLocator(){
   // dragging or pinching the map stops following the blue dot
   const fast = LMap.fast;
   LMap.fast = function(){ if(follow){ follow = false; $('followBtn').setAttribute('aria-pressed', 'false'); renderMe(); } return fast.apply(this, arguments); };
-  setRoads(ROADS_DATA);
-  initRoadTiles();   // roads/ folder on the site (refreshed monthly); keeps the built-in streets if missing
+  initRoadTiles().then(ok => { if(!ok) setRoads(ROADS_DATA); });   // 內建街道只在圖塊抓不到時才用   // roads/ folder on the site (refreshed monthly); keeps the built-in streets if missing
   LMap.regionView(); LMap.draw();
   ensureLines(Array.from(LAYERS)).then(() => { if(!me) LMap.fit(); });
   $('followBtn').addEventListener('click', () => setFollow(true));
