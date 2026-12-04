@@ -1,0 +1,11 @@
+[generic] Extracting URL: https://www.instagram.com/share/_4OQf43aO
+[generic] _4OQf43aO: Downloading webpage
+[redirect] Following redirect to https://www.instagram.com/reel/DgOwKjdN-OK/?cnvx=MWV5MmZ0YWJjZHNjeQ%3D%3D
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/reel/DgOwKjdN-OK/?cnvx=MWV5MmZ0YWJjZHNjeQ%3D%3D
+[Instagram] DgOwKjdN-OK: Checking post accessibility
+[Instagram] DgOwKjdN-OK: Downloading webpage
+[info] DgOwKjdN-OK: Downloading 1 format(s): dash-1579786297241681v
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] Destination: out/video.mp4
+[download]   0.1% of  822.94KiB at  Unknown B/s ETA Unknown[download]   0.4% of  822.94KiB at  Unknown B/s ETA Unknown[download]   0.9% of  822.94KiB at    6.52MiB/s ETA 00:00  [download]   1.8% of  822.94KiB at   10.93MiB/s ETA 00:00[download]   3.8% of  822.94KiB at   18.04MiB/s ETA 00:00[download]   7.7% of  822.94KiB at   19.41MiB/s ETA 00:00[download]  15.4% of  822.94KiB at   28.41MiB/s ETA 00:00[download]  31.0% of  822.94KiB at   43.20MiB/s ETA 00:00[download]  62.1% of  822.94KiB at   65.19MiB/s ETA 00:00[download] 100.0% of  822.94KiB at   45.76MiB/s ETA 00:00[download] 100% of  822.94KiB in 00:00:00 at 15.62MiB/s  
