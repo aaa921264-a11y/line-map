@@ -1,0 +1,32 @@
+title: 124 reactions · 27 shares | This is f*cking huge, Andrew Ng, who's taught millions of people AI, just put an assistant worth $4,000 a month on GitHub for free OpenWorker hit 19.7K stars because it skips the chat and just does the work: → turns your notes into a finished brief, doc or report → sends your Slack messages, updates your calendar and reviews your code → drops a morning brief and a weekly report on autopilot the smart part: it checks with you before doing anything risky nothing runs without your approval by default, and risky commands stay locked in an NVIDIA sandbox it works with Claude, GPT, Gemini or a free local model, and plugs into 25+ apps want it in your own app? one command and Claude Code sets it all up: npx @openworkerai/openworker-harness-builder --agent claude --project . not a coder? grab the desktop app for Mac or Windows straight from the repo http://github.com/andrewyng/openworker save it so you don't lose it | Altair AI
+description: This is f*cking huge, Andrew Ng, who's taught millions of people AI, just put an assistant worth $4,000 a month on GitHub for free
+
+OpenWorker hit 19.7K stars because it skips the chat and just does the work:
+
+→ turns your notes into a finished brief, doc or report
+
+→ sends your Slack messages, updates your calendar and reviews your code
+
+→ drops a morning brief and a weekly report on autopilot
+
+the smart part: it checks with you before doing anything risky
+
+nothing runs without your approval by default, and risky commands stay locked in an NVIDIA sandbox
+
+it works with Claude, GPT, Gemini or a free local model, and plugs into 25+ apps
+
+want it in your own app? one command and Claude Code sets it all up:
+
+npx @openworkerai/openworker-harness-builder --agent claude --project .
+
+not a coder? grab the desktop app for Mac or Windows straight from the repo
+http://github.com/andrewyng/openworker
+
+save it so you don't lose it
+uploader: Altair AI
+upload_date: 20261203
+duration: 25.0
+view_count: 13250
+like_count: None
+comment_count: None
+webpage_url: https://m.facebook.com/watch/?v=1156537100691883&_rdr
