@@ -1,11 +1,12 @@
 name: 自動更新全台電桿
 
 # 每月 3 日凌晨(台北時間)下載台電開放資料「電桿坐標及桿號」(全台),
+# 台電網站常連不上(2026-12-03 就失敗):3~10 日每天凌晨都會再試,這個月成功過就跳過。
 # 重新整理成每條線一個圖層,更新 d/ 資料夾和網頁裡的線路清單。已經有的線維持原本的顏色。
 # 想馬上更新:Actions → 自動更新全台電桿 → Run workflow
 on:
   schedule:
-    - cron: "41 18 2 * *"
+    - cron: "41 18 2-9 * *"
   workflow_dispatch:
 
 permissions:
@@ -23,18 +24,36 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 下載台電電桿資料(全台)
+      - name: 這個月已經更新過就跳過(手動執行一定會跑)
+        id: gate
         run: |
-          curl -fsSL --retry 6 --retry-all-errors --retry-delay 20 --connect-timeout 60 --max-time 1800 \
-            -A "line-map-bot/1.0 (+https://github.com/aaa921264-a11y/line-map)" \
-            -o all.csv https://service.taipower.com.tw/data/opendata/apply/file/d077006/all.csv
+          m=$(TZ=Asia/Taipei date +%Y-%m)
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$(cat .github/poles-month.txt 2>/dev/null)" = "$m" ]; then
+            echo "這個月($m)已經更新過,跳過"; echo "skip=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: 下載台電電桿資料(全台)
+        if: steps.gate.outputs.skip != '1'
+        run: |
+          # 台電網站常斷線或逾時:用 HTTP/1.1、可續傳,最多試 8 輪(每輪間隔 3 分鐘)
+          URL=https://service.taipower.com.tw/data/opendata/apply/file/d077006/all.csv
+          ok=0
+          for i in 1 2 3 4 5 6 7 8; do
+            echo "第 $i 次下載"
+            if curl -fsSL --http1.1 -C - --retry 3 --retry-all-errors --retry-delay 30 --connect-timeout 90 --max-time 2400 \
+                 -A "Mozilla/5.0 (line-map-bot; +https://github.com/aaa921264-a11y/line-map)" -o all.csv "$URL"; then ok=1; break; fi
+            sleep 180
+          done
+          [ "$ok" = 1 ] || { echo "::error::台電網站一直連不上,這次不更新(明天會再試)"; exit 1; }
           ls -la all.csv
           head -1 all.csv | grep -q "桿號" || { echo "下載的檔案格式不對,這次不更新"; exit 1; }
 
       - name: 整理成圖層
+        if: steps.gate.outputs.skip != '1'
         run: python3 tools/build_lines_tw.py all.csv build d/index.json tools/taoyuan-colors.json
 
       - name: 檢查資料是否完整(不完整就不覆蓋)
+        if: steps.gate.outputs.skip != '1'
         run: |
           python3 - <<'PY'
           import json, sys
@@ -49,6 +68,7 @@ jobs:
           PY
 
       - name: 放進網站
+        if: steps.gate.outputs.skip != '1'
         run: |
           cp d/index.json /tmp/old-index.json
           rm -f d/p*.json && cp build/d/*.json d/ && cp build/lines-index.json d/index.json
@@ -70,17 +90,20 @@ jobs:
           PY
 
       - name: 存回 repo
+        if: steps.gate.outputs.skip != '1'
         run: |
           git config user.name "line-map-bot"
           git config user.email "line-map-bot@users.noreply.github.com"
-          git add d
-          if git diff --cached --quiet -- d; then echo "電桿資料沒有變更"; exit 0; fi
+          TZ=Asia/Taipei date +%Y-%m > .github/poles-month.txt
+          git add d .github/poles-month.txt
+          if git diff --cached --quiet -- d; then git commit -qm "電桿資料沒有變更 $(TZ=Asia/Taipei date +%Y-%m-%d)" && for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 10; done; exit 0; fi
           python3 tools/changelog.py poles /tmp/old-index.json d/index.json
-          git add d index.html version.json .github/auto-log.json
+          git add d index.html version.json .github/auto-log.json .github/poles-month.txt
           git commit -qm "自動更新全台電桿 $(TZ=Asia/Taipei date +%Y-%m-%d)"
           for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 10; done
 
       - name: 請 GitHub Pages 重新發布
+        if: steps.gate.outputs.skip != '1'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

@@ -1,9 +1,11 @@
 """全台電桿 → 圖層檔(台電開放資料「台灣電力公司電桿坐標及桿號」all.csv)。
 
 每個區處寫桿號的習慣不同,所以:
-  - 桃園市:跟原本一樣,只收「…幹 / …分線 / …支線」(加上望間、望湖分線),顏色沿用原本的。
+  - 桃園市:「…幹 / …分線 / …支線#…」照原本的方式;其他寫法比照其他縣市(v10.69 起全部收),顏色沿用原本的。
   - 其他縣市:桿號開頭的文字就是線路名稱(例如 中寮幹#163、十吉192右#10 → 十吉、大河27 → 大河),
-    同一縣市同名的桿視為同一條線;少於 5 支的不收(多半是打錯字)。
+    同一縣市同名的桿視為同一條線;v10.69 起只有一兩支的線也收。
+  - 沒有線路名稱的桿(桿號空白、練習用電桿…):每個行政區一個「未編號(縣市 區)」圖層,只標位置不連線。
+  - 只有坐標錯誤(不在台灣)的桿沒辦法放上地圖。
   - 同一個名稱出現在不同縣市、而且相距 1.5 公里以上 → 不同的線,桃園以外的名稱後面加(縣市)。
   - 澎湖、金門、連江的坐標是 119 度分帶,轉成本島 121 度分帶,地圖才能畫在一起。
 
@@ -102,31 +104,45 @@ def parse_any(s):
     if pos != len(s) or not toks or toks[0][0] != '': return None, spur
     return toks, spur
 
+GENERIC = set('低高右左分支枝東西南北號')
 NAME_OK = re.compile(r'^[一-鿿]{1,10}$')
 def split_no(no, county):
     """→ (線路名稱, '#'+桿號) 或 None"""
     no = no.strip().replace('＃', '#').replace(' ', '').replace('　', '')
     no = re.sub(r'\((?:[A-Z]{2}\d{2}|現)\)$', '', no)      # 基隆的 (FB61)
-    if county == HOME:
-        if '#' not in no: return None
-        at = no.index('#'); line = no[:at].replace('(現)', '')
-        if not (line.endswith('幹') or line.endswith('分線') or line.endswith('支線') or line in EXTRA) or len(line) < 2: return None
-        return line, no[at:]
+    if county == HOME and '#' in no:
+        at = no.index('#'); line = no[:at].replace('(現)', '').strip('#-_.,、 ')
+        if (line.endswith('幹') or line.endswith('分線') or line.endswith('支線') or line in EXTRA) and len(line) >= 2:
+            return line, no[at:]
+    # v10.69 起全部收:桃園不符合上面寫法的、其他縣市,都用「桿號開頭的文字」當線路名稱
     m = re.match(r'^([^\d#]+)#?(\d.*)$', no)
     if not m: return None
-    line, rest = m.group(1), m.group(2)
-    if not NAME_OK.match(line): return None
-    if len(line) < 2: return None
-    return line, '#' + rest.replace('#', '') if rest else None
+    line, rest = m.group(1).strip('#-_.,、 '), m.group(2)
+    if not line or len(line) > 20: return None
+    # 只有英文字母、符號或單一個方位字(A12、B3、低5、右2…)看不出是哪條線,硬接成線會亂連,放進「未編號」
+    if not re.search(r'[一-鿿]', line) or line in GENERIC: return None
+    return line, '#' + rest.replace('#', '')
+
+OLD_NAMES = set()       # 之前網站上已經有的線名:維持原名
+for f in OLDS:
+    try:
+        j = json.load(open(f, encoding='utf-8'))
+        if isinstance(j, dict) and 'lines' in j: OLD_NAMES.update(r[0] for r in j['lines'])
+    except Exception: pass
+def ty_name(line): return (line.endswith('幹') or line.endswith('分線') or line.endswith('支線') or line in EXTRA) and len(line) >= 2
 
 # ---------- read ----------
 groups = collections.defaultdict(list)       # (county, line) -> rows
+NOLINK = set()                               # 未編號圖層:不接線
 dist_count = collections.defaultdict(collections.Counter)
 stat = collections.Counter()
 for r in csv.DictReader(open(SRC, encoding='utf-8-sig')):
     county = r['縣市'].strip(); stat[county, 'all'] += 1
-    sp = split_no(fix_no(r['桿號'], county), county)
-    if not sp: continue
+    raw_no = fix_no(r['桿號'], county)
+    sp = split_no(raw_no, county)
+    if not sp:   # 沒有線路名稱的桿(桿號空白、練習用電桿、無桿牌…):每個行政區一個「未編號」圖層,只標位置不連線
+        sp = (f"未編號({county} {r['行政區'].strip()})", raw_no.strip())
+        NOLINK.add(sp[0]); stat[county, 'nameless'] += 1
     try: xy = to_main(float(r['TWD_97_X']), float(r['TWD_97_Y']), county)
     except ValueError: xy = None
     if not xy: stat[county, 'badxy'] += 1; continue
@@ -154,20 +170,21 @@ for name, keys in by_name.items():
         dc = collections.Counter();
         for k in c['keys']: dc.update(dist_count[k])
         county = max(c['keys'], key=lambda k: (k[0] == HOME, len(groups[k])))[0] if any(k[0] == HOME for k in c['keys']) else c['keys'][0][0]
-        c.update(county=county, rows=rows, dc=dc, home=any(k[0] == HOME for k in c['keys']))
+        # 桃園「正規寫法」(…幹/…分線/…支線)的線才算桃園原本的線:名稱優先、用桃園的桿號解析;
+        # v10.69 新收的桃園其他寫法(例如「北坑」只有 1 支)不能把其他縣市原本的線名搶走
+        c.update(county=county, rows=rows, dc=dc, home=any(k[0] == HOME and ty_name(k[1]) for k in c['keys']))
     # 名字:只有一條 → 原名;好幾條 → 桃園的保留原名,其他加(縣市)
     multi = len(clusters) > 1
     used = set()
     for c in sorted(clusters, key=lambda c: (not c['home'], -len(c['rows']))):
-        if not multi or (c['home'] and name not in used): nm = name
+        if not multi or (name not in used and (c['home'] or name in OLD_NAMES)): nm = name   # 原本就有的線名不換
         else:
             nm = f"{name}({c['county'][:2]})"
             i = 2
             while nm in used: nm = f"{name}({c['county'][:2]}{i})"; i += 1
         used.add(nm)
-        if not c['home'] and len(c['rows']) < 5: continue
-        if c['home'] and len(c['rows']) < 3: continue
-        merged[nm] = c
+        merged[nm] = c          # v10.69 起全部收,不再丟掉只有幾支桿的線
+        c['nolink'] = name in NOLINK
 
 FORMS = collections.Counter(p['form'] for c in merged.values() for p in c['rows'])
 FORM_LIST = [f for f, _ in FORMS.most_common()]
@@ -231,7 +248,10 @@ def link(L, parse):
 
 lines = []
 for nm, c in merged.items():
-    poles = link(c['rows'], parse_ty if c['home'] else parse_any)
+    if c.get('nolink'):
+        poles = [[r['no'], round(r['x'], 1), round(r['y'], 1), r['code'], -1, 't', FORM_IDX[r['form']]] for r in sorted(c['rows'], key=lambda r: (r['x'], r['y']))]
+    else:
+        poles = link(c['rows'], parse_ty if c['home'] else parse_any)
     xs, ys = [p[1] for p in poles], [p[2] for p in poles]
     lines.append({'name': nm, 'county': c['county'], 'n': len(poles), 'dist': c['dc'].most_common(1)[0][0],
                   'bb': [round(min(xs)), round(min(ys)), round(max(xs)), round(max(ys))], 'poles': poles})
@@ -295,4 +315,4 @@ sizes = [(OUT / f).stat().st_size for f in index['files']]
 print(f'{len(lines)} 條線、{total} 支桿;{len(chunks)} 個檔,最大 {max(sizes)/1024:.0f} KB,合計 {sum(sizes)/1024/1024:.1f} MB;index {(OUT / "lines-index.json").stat().st_size // 1024} KB')
 cov = collections.Counter();
 for l in lines: cov[l['county']] += l['n']
-for k in sorted({k for k, _ in stat}): print(f'  {k}: {cov[k]}/{stat[k, "all"]} 支({100 * cov[k] / max(1, stat[k, "all"]):.0f}%)')
+for k in sorted({k for k, _ in stat}): print(f'  {k}: {cov[k]}/{stat[k, "all"]} 支({100 * cov[k] / max(1, stat[k, "all"]):.1f}%),其中未編號 {stat[k, "nameless"]},坐標錯誤沒收 {stat[k, "badxy"]}')
