@@ -1,0 +1,15 @@
+[generic] Extracting URL: https://www.facebook.com/share/r/14zmnqSmUWb/?mibextid=wwXIfr
+[generic] ?mibextid=wwXIfr: Downloading webpage
+[redirect] Following redirect to https://www.facebook.com/reel/1732336071215835/?fs=e&mibextid=wwXIfr&rdid=QZGmugjFvb2p79aw&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2Fr%2F14zmnqSmUWb%2F%3Fmibextid%3DwwXIfr
+[facebook:reel] Extracting URL: https://www.facebook.com/reel/1732336071215835/?fs=e&mibextid=wwXIfr&rdid=QZGmugjFvb2p79aw&share_...%3Fmibextid%3DwwXIfr
+[facebook] Extracting URL: https://m.facebook.com/watch/?v=1732336071215835&_rdr
+[facebook] 1732336071215835: Downloading webpage
+[info] 1732336071215835: Downloading 1 format(s): 1739642950582648v+1739085643971712a
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] Destination: out/video.f1739642950582648v.mp4
+[download]   0.0% of   14.74MiB at  133.81KiB/s ETA 01:52[download]   0.0% of   14.74MiB at  201.13KiB/s ETA 01:15[download]   0.0% of   14.74MiB at  460.71KiB/s ETA 00:32[download]   0.1% of   14.74MiB at  970.50KiB/s ETA 00:15[download]   0.2% of   14.74MiB at    1.14MiB/s ETA 00:12[download]   0.4% of   14.74MiB at    1.46MiB/s ETA 00:10[download]   0.8% of   14.74MiB at    2.14MiB/s ETA 00:06[download]   1.7% of   14.74MiB at    3.39MiB/s ETA 00:04[download]   3.4% of   14.74MiB at    5.56MiB/s ETA 00:02[download]   6.8% of   14.74MiB at    9.47MiB/s ETA 00:01[download]  13.6% of   14.74MiB at   16.48MiB/s ETA 00:00[download]  27.1% of   14.74MiB at   29.02MiB/s ETA 00:00[download]  54.3% of   14.74MiB at   51.33MiB/s ETA 00:00[download]  81.4% of   14.74MiB at   51.43MiB/s ETA 00:00[download] 100.0% of   14.74MiB at   52.27MiB/s ETA 00:00[download] 100% of   14.74MiB in 00:00:00 at 31.20MiB/s  
+[download] Destination: out/video.f1739085643971712a.m4a
+[download]   0.4% of  258.39KiB at  461.32KiB/s ETA 00:00[download]   1.2% of  258.39KiB at    1.12MiB/s ETA 00:00[download]   2.7% of  258.39KiB at    2.40MiB/s ETA 00:00[download]   5.8% of  258.39KiB at    4.79MiB/s ETA 00:00[download]  12.0% of  258.39KiB at    9.23MiB/s ETA 00:00[download]  24.4% of  258.39KiB at   17.31MiB/s ETA 00:00[download]  49.2% of  258.39KiB at   29.28MiB/s ETA 00:00[download]  98.7% of  258.39KiB at   33.47MiB/s ETA 00:00[download] 100.0% of  258.39KiB at   32.43MiB/s ETA 00:00[download] 100% of  258.39KiB in 00:00:00 at 3.68MiB/s   
+[Merger] Merging formats into "out/video.mp4"
+Deleting original file out/video.f1739085643971712a.m4a (pass -k to keep)
+Deleting original file out/video.f1739642950582648v.mp4 (pass -k to keep)
