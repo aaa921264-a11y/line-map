@@ -7,6 +7,9 @@ on:
   schedule:
     - cron: "17 18 1 * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/update-roads.yml']   # 改了建檔規則就馬上重建一次
 
 permissions:
   contents: write
@@ -63,6 +66,8 @@ jobs:
               'unclassified': 'c', 'residential': 'c', 'living_street': 'c', 'road': 'c',
           }
           NAMED_ONLY = {'service': 'd', 'track': 'd'}           # driveways and farm tracks only when they have a name
+          # v10.70 小路:沒有路名的巷道(service)、產業道路(track),放大才載入的 s_ 圖塊;停車場通道、得來速、緊急通道不收
+          SMALL_SKIP = {'parking_aisle', 'drive-through', 'emergency_access'}
           # v10.62 升空車路線:先在桃園試做路寬、限高、單行道;範圍外維持原樣
           ATTR_BBOX = (24.58, 120.97, 25.13, 121.48)            # S, W, N, E
           EST = {'motorway': 7, 'trunk': 7, 'primary': 8, 'secondary': 7, 'tertiary': 6,
@@ -174,6 +179,7 @@ jobs:
                   c = CLASS.get(hw) or (NAMED_ONLY.get(hw) if name else None)
                   lines0 = [g.get('coordinates')] if g.get('type') == 'LineString' else g.get('coordinates', []) if g.get('type') == 'MultiLineString' else []
                   if not c and hw == 'track' and any(in_attr(l) for l in lines0 if l): c = 'd'   # 桃園:沒有路名的產業道路也收
+                  if not c and hw in ('service', 'track') and tags.get('service') not in SMALL_SKIP and tags.get('access') != 'no' and tags.get('area') != 'yes': c = 's'
                   if not c: skipped += 1; continue
                   lines = [g['coordinates']] if g.get('type') == 'LineString' else g.get('coordinates', []) if g.get('type') == 'MultiLineString' else []
                   for ln in lines:
@@ -195,11 +201,14 @@ jobs:
                   return [(a, b) for a in range(r0, r1 + 1) for b in range(c0, c1 + 1)]
               tiles = collections.defaultdict(list)
               mtiles = collections.defaultdict(list)
+              stiles = collections.defaultdict(list)
               names = {}
               for r in roads:
                   keys = cells(r)
                   if r['c'] == 'a':
                       for k in cells(r, MCELL): mtiles[k].append(r)
+                  elif r['c'] == 's':
+                      for k in keys: stiles[k].append(r)
                   else:
                       for k in keys: tiles[k].append(r)
                   if r['n']:
@@ -207,8 +216,10 @@ jobs:
                       e.update(f'm{a}_{b}' for a, b in cells(r, MCELL)) if r['c'] == 'a' else e.update(f'{a}_{b}' for a, b in keys)
               pack = lambda rs: json.dumps({'roads': [dict({'i': r['i'], 'n': r['n'], 'c': r['c'], 'p': r['p']}, **(r.get('a') or {})) for r in rs]}, ensure_ascii=False, separators=(',', ':'))
               for f in os.listdir(out):
-                  if f[:2] in ('t_', 'm_', 'n_') and f.endswith('.json') or f in ('major.json', 'names.json'): os.remove(os.path.join(out, f))
-              sizes, msizes = {}, {}
+                  if f[:2] in ('t_', 'm_', 'n_', 's_') and f.endswith('.json') or f in ('major.json', 'names.json'): os.remove(os.path.join(out, f))
+              sizes, msizes, ssizes = {}, {}, {}
+              for (a, b), rs in stiles.items():
+                  body = pack(rs); open(os.path.join(out, f's_{a}_{b}.json'), 'w', encoding='utf-8').write(body); ssizes[f'{a}_{b}'] = len(body.encode())
               for (a, b), rs in tiles.items():
                   body = pack(rs); open(os.path.join(out, f't_{a}_{b}.json'), 'w', encoding='utf-8').write(body); sizes[f'{a}_{b}'] = len(body.encode())
               for (a, b), rs in mtiles.items():
@@ -219,6 +230,7 @@ jobs:
                   open(os.path.join(out, f'n_{k:02d}.json'), 'w', encoding='utf-8').write(json.dumps(shards.get(k, {}), ensure_ascii=False, separators=(',', ':')))
               index = {'v': 2, 'source': 'OpenStreetMap contributors (ODbL)', 'updated': datetime.date.today().isoformat(),
                        'bbox': [S, W, N, E], 'cell': CELL, 'tiles': sorted(sizes), 'mcell': MCELL, 'mtiles': sorted(msizes), 'nshard': NSHARD,
+                       'stiles': sorted(ssizes), 'small': sum(1 for r in roads if r['c'] == 's'),
                        'roads': len(roads), 'named': len(names)}
               open(os.path.join(out, 'index.json'), 'w', encoding='utf-8').write(json.dumps(index, ensure_ascii=False, separators=(',', ':')))
               # 限高點:全台一個小檔 [[經度, 緯度, 限高公尺], ...]
@@ -235,6 +247,7 @@ jobs:
               tot = (sum(sizes.values()) + sum(msizes.values())) / 1024 / 1024
               print(f'{len(roads)} 條道路({len(names)} 個路名);{len(sizes)} 個區塊 + {len(msizes)} 個主要道路區塊,合計 {tot:.1f} MB,'
                     f'最大 {max(sizes.values(), default=0)/1024:.0f} KB / 主要 {max(msizes.values(), default=0)/1024:.0f} KB;略過 {skipped} 條非車道')
+              print(f'小路 {index["small"]} 條;{len(ssizes)} 個 s_ 區塊,合計 {sum(ssizes.values())/1024/1024:.1f} MB,最大 {max(ssizes.values(), default=0)/1024:.0f} KB')
 
           if __name__ == '__main__':
               main()
