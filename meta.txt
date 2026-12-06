@@ -1,0 +1,21 @@
+title: Post by l.l.e.o.e.e
+description: 留言「SLOP」，我把 GitHub 連結私訊傳給你 👇
+
+GitHub 上 1.9 萬人收藏的免費 skill，
+專門讓 Claude 寫字不再有 AI 腔。
+
+我故意寫了一段很 AI 的文案給它改，
+它抓出 9 種 AI 腔，分數從 13 分改到 39 分，
+107 個字最後剩 27 個。
+
+要知道的：它只會刪，不會幫你補內容，
+你得先有東西要講。
+
+#claudecode #AI寫作 #AI工具
+uploader: 
+upload_date: 20261206
+duration: None
+view_count: None
+like_count: 140
+comment_count: 354
+webpage_url: https://www.instagram.com/p/DgmQ-jSETGI/?img_index=3&lqvp=Y3Q3Y2g1OXcwZ3Jl

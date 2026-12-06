@@ -1,0 +1,57 @@
+[generic] Extracting URL: https://www.instagram.com/share/BAZdR3eCgc
+[generic] BAZdR3eCgc: Downloading webpage
+[redirect] Following redirect to https://www.instagram.com/p/DgmQ-jSETGI/?img_index=3&lqvp=Y3Q3Y2g1OXcwZ3Jl
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/p/DgmQ-jSETGI/?img_index=3&lqvp=Y3Q3Y2g1OXcwZ3Jl
+[Instagram] DgmQ-jSETGI: Checking post accessibility
+[Instagram] DgmQ-jSETGI: Downloading webpage
+[download] Downloading playlist: Post by l.l.e.o.e.e
+[info] Writing playlist metadata as JSON to: out/video.info.json
+[Instagram] Playlist Post by l.l.e.o.e.e: Downloading 9 items of 9
+[download] Downloading item 1 of 9
+[info] DgmQ5fKgd9k: Downloading 1 format(s): dash-18652107436035601v
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] Destination: out/video.mp4
+[download]   0.0% of    3.35MiB at  Unknown B/s ETA Unknown[download]   0.1% of    3.35MiB at  Unknown B/s ETA Unknown[download]   0.2% of    3.35MiB at  Unknown B/s ETA Unknown[download]   0.4% of    3.35MiB at   13.57MiB/s ETA 00:00  [download]   0.9% of    3.35MiB at   23.29MiB/s ETA 00:00[download]   1.8% of    3.35MiB at   22.89MiB/s ETA 00:00[download]   3.7% of    3.35MiB at   37.71MiB/s ETA 00:00[download]   7.4% of    3.35MiB at   46.10MiB/s ETA 00:00[download]  14.9% of    3.35MiB at   69.03MiB/s ETA 00:00[download]  29.8% of    3.35MiB at  109.53MiB/s ETA 00:00[download]  59.7% of    3.35MiB at  161.32MiB/s ETA 00:00[download] 100.0% of    3.35MiB at  185.96MiB/s ETA 00:00[download] 100% of    3.35MiB in 00:00:00 at 111.41MiB/s 
+[download] Downloading item 2 of 9
+[info] DgmQ5r-gR7O: Downloading 1 format(s): dash-18652105924035601v
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] out/video.mp4 has already been downloaded
+[download] 100% of    3.35MiB
+[download] Downloading item 3 of 9
+[info] DgmQ52zgYPO: Downloading 1 format(s): dash-18652105963035601v
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] out/video.mp4 has already been downloaded
+[download] 100% of    3.35MiB
+[download] Downloading item 4 of 9
+[info] DgmQ6CnATJd: Downloading 1 format(s): dash-18652105999035601v
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] out/video.mp4 has already been downloaded
+[download] 100% of    3.35MiB
+[download] Downloading item 5 of 9
+[info] DgmQ6txgabk: Downloading 1 format(s): dash-18652106311035601v
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] out/video.mp4 has already been downloaded
+[download] 100% of    3.35MiB
+[download] Downloading item 6 of 9
+[info] DgmQ65RAeen: Downloading 1 format(s): dash-18652106323035601v
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] out/video.mp4 has already been downloaded
+[download] 100% of    3.35MiB
+[download] Downloading item 7 of 9
+[info] DgmQ7Asgcn0: Downloading 1 format(s): dash-18652106341035601v
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] out/video.mp4 has already been downloaded
+[download] 100% of    3.35MiB
+[download] Downloading item 8 of 9
+[info] DgmQ7MPgT7a: Downloading 1 format(s): dash-18652106368035601v
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] out/video.mp4 has already been downloaded
+[download] 100% of    3.35MiB
+[download] Downloading item 9 of 9
+[info] DgmQ9tBgdeM: Downloading 1 format(s): dash-18652106605035601v
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] out/video.mp4 has already been downloaded
+[download] 100% of    3.35MiB
+[info] Writing updated playlist metadata as JSON to: out/video.info.json
+[download] Finished downloading playlist: Post by l.l.e.o.e.e
