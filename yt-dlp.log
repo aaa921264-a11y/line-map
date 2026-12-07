@@ -1,0 +1,16 @@
+[generic] Extracting URL: https://www.instagram.com/share/BAbF3k25Hm
+[generic] BAbF3k25Hm: Downloading webpage
+[redirect] Following redirect to https://www.instagram.com/reel/DgkWXliTE9N/?avpt=OW5oZTRreXVjN2hm
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/reel/DgkWXliTE9N/?avpt=OW5oZTRreXVjN2hm
+[Instagram] DgkWXliTE9N: Checking post accessibility
+[Instagram] DgkWXliTE9N: Downloading webpage
+[info] DgkWXliTE9N: Downloading 1 format(s): dash-1153862294058113v+dash-1153861844058158a
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] Destination: out/video.fdash-1153862294058113v.mp4
+[download]   0.0% of    5.40MiB at  Unknown B/s ETA Unknown[download]   0.1% of    5.40MiB at  Unknown B/s ETA Unknown[download]   0.1% of    5.40MiB at    5.70MiB/s ETA 00:00  [download]   0.3% of    5.40MiB at    9.33MiB/s ETA 00:00[download]   0.6% of    5.40MiB at   15.44MiB/s ETA 00:00[download]   1.1% of    5.40MiB at   17.60MiB/s ETA 00:00[download]   2.3% of    5.40MiB at   22.69MiB/s ETA 00:00[download]   4.6% of    5.40MiB at   34.13MiB/s ETA 00:00[download]   9.2% of    5.40MiB at   55.52MiB/s ETA 00:00[download]  18.5% of    5.40MiB at   88.68MiB/s ETA 00:00[download]  37.0% of    5.40MiB at  129.60MiB/s ETA 00:00[download]  74.1% of    5.40MiB at  143.19MiB/s ETA 00:00[download] 100.0% of    5.40MiB at  137.64MiB/s ETA 00:00[download] 100% of    5.40MiB in 00:00:00 at 59.63MiB/s  
+[download] Destination: out/video.fdash-1153861844058158a.m4a
+[download]   0.3% of  352.96KiB at  Unknown B/s ETA Unknown[download]   0.8% of  352.96KiB at  Unknown B/s ETA Unknown[download]   2.0% of  352.96KiB at    6.07MiB/s ETA 00:00  [download]   4.2% of  352.96KiB at    9.66MiB/s ETA 00:00[download]   8.8% of  352.96KiB at   15.44MiB/s ETA 00:00[download]  17.8% of  352.96KiB at   25.52MiB/s ETA 00:00[download]  36.0% of  352.96KiB at   41.05MiB/s ETA 00:00[download]  72.2% of  352.96KiB at   61.73MiB/s ETA 00:00[download] 100.0% of  352.96KiB at   70.91MiB/s ETA 00:00[download] 100% of  352.96KiB in 00:00:00 at 2.29MiB/s   
+[Merger] Merging formats into "out/video.mp4"
+Deleting original file out/video.fdash-1153861844058158a.m4a (pass -k to keep)
+Deleting original file out/video.fdash-1153862294058113v.mp4 (pass -k to keep)
