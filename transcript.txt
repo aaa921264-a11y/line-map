@@ -1,0 +1,40 @@
+lang=zh p=1.00 model=small dur=51s
+[0s] 如果你第一次用Clock code
+[2s] 這五個AI的Block In是你一定要裝的
+[4s] 每一個都能幫你解決一個不同的問題
+[6s] 第一個
+[7s] Free LLM API
+[8s] 這一個會讓你的Clock code有用不完的AI token
+[11s] 你的額度一用完
+[12s] 還會自動幫你換到下一個更好的模型
+[14s] 第二個
+[15s] Lemon Bosca
+[16s] 它裡面有60多個不同動畫的風格
+[18s] 現在網上很火的那種
+[20s] 動畫解說
+[21s] 就是用這個做的
+[22s] 裝這個就對了
+[23s] 第三個
+[23s] Ponytail
+[24s] 它能夠幫你用Clock code的輸出
+[26s] 你的用量至少少
+[26s] 一半以上
+[27s] 跟厲害的是它的精準度還一樣
+[29s] 第四個
+[30s] Agent Reach
+[31s] 網上有什麼資料它都能夠抓
+[33s] 連鄰金IG X ready
+[34s] 這些需要登陸的平台也是可以
+[36s] 而且一毛錢都不用付
+[37s] 最後一個
+[38s] Avideos Skill Spectre
+[39s] 一個免費的AI scanner
+[41s] 就像Clock code
+[41s] 裝了一個防渡軟件一樣
+[43s] 裝之前
+[43s] 它能夠幫你找出
+[44s] 你在Clock code裡面藏著的惡意程序
+[46s] 這五個B裝的Block In
+[48s] 我已經幫你準備好
+[49s] 留言Block In
+[50s] 我發給你

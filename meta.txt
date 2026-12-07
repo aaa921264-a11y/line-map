@@ -1,0 +1,22 @@
+title: 1.4K views · 284 reactions | 如果你第一次用 Claude Code，这 5 个 AI 的 plugin 是你一定要装的。 每一个都能帮你解决一个不同的问题： 1. FreeLLMAPI：让你的 Claude Code 有用不完的 AI token，额度一用完，自动帮你换到下一个模型 2. Lemo-Opuscar：里面有 90 多种不同的动画风格，连动画解说那种风格都有现成的 3. Ponytail：帮你优化 Claude Code 的输出，用量至少少一半以上，精准度还一样 4. Agent Reach：网上的资料它都能抓，连 LinkedIn、IG、X、Reddit 这些要登录的平台也可以，一毛钱都不用付 5. NVIDIA SkillSpector：免费的 AI 扫描器，就像 Claude 的防毒软件，装之前帮你找出藏在 code 里的恶意程序 这 5 个必装的 plugin 我已经帮你准备好，留言 plugin，我发给你 Claude Code Claude插件 AI工具 Claude skill AI动画 AI插件 #ClaudeCode #AI工具 #Claude | Genai Nicholas
+description: 如果你第一次用 Claude Code，这 5 个 AI 的 plugin 是你一定要装的。
+
+每一个都能帮你解决一个不同的问题：
+
+1. FreeLLMAPI：让你的 Claude Code 有用不完的 AI token，额度一用完，自动帮你换到下一个模型
+2. Lemo-Opuscar：里面有 90 多种不同的动画风格，连动画解说那种风格都有现成的
+3. Ponytail：帮你优化 Claude Code 的输出，用量至少少一半以上，精准度还一样
+4. Agent Reach：网上的资料它都能抓，连 LinkedIn、IG、X、Reddit 这些要登录的平台也可以，一毛钱都不用付
+5. NVIDIA SkillSpector：免费的 AI 扫描器，就像 Claude 的防毒软件，装之前帮你找出藏在 code 里的恶意程序
+
+这 5 个必装的 plugin 我已经帮你准备好，留言 plugin，我发给你
+
+Claude Code Claude插件 AI工具 Claude skill AI动画 AI插件
+#ClaudeCode #AI工具 #Claude
+uploader: Genai Nicholas
+upload_date: 20261202
+duration: 50.9
+view_count: 13240
+like_count: None
+comment_count: None
+webpage_url: https://m.facebook.com/watch/?v=1807004723928876&_rdr
