@@ -1,0 +1,30 @@
+title: 1204 五款外挂强化 Claude Code 开发能力终稿-15.mp4
+description: 留言「外掛」，我會把這 5 款工具的 GitHub 專案連結與安裝教學整理給你！👇
+你是不是也覺得 Claude Code 很強，但使用額度、影片製作、輸出效率、資料蒐集和安全性，還有很多地方可以再升級？
+這次整理了 5 款不同用途的 AI Plugins，讓 Claude Code 不只是寫程式，還能擴展更多工作能力！🔥
+1️⃣ FreeLLMAPI｜免費 AI 模型與額度管理
+整合超過 600 種 AI 模型，主打提供超過 70 億免費 Token，並能在使用額度耗盡時，自動切換其他可用模型。
+2️⃣ Lemo Opuscar｜AI 動畫製作
+支援超過 60 種動畫風格，讓 Claude Code 協助製作動態解說影片、動畫素材與 Motion Graphics，彷彿多了一間 AI 動畫工作室。
+3️⃣ Ponytail｜優化 AI 輸出效率
+協助精簡 Claude Code 的輸出內容，降低 Token 消耗，讓開發流程更有效率。原文宣稱最高可減少 50% 以上使用量，實際效果仍需依任務測試。
+4️⃣ Agent Reach｜網路資料蒐集
+擴展 AI 的網路搜尋與資料蒐集能力，涵蓋 LinkedIn、Instagram、X、Reddit 等平台，協助整理不同來源的公開資訊。部分平台可能仍有登入、存取權限與使用限制。
+5️⃣ NVIDIA SkillSpector｜AI Skills 安全掃描
+就像 AI 外掛的防毒軟體，在安裝 Claude Skills 前協助掃描潛在惡意程式碼與安全風險，降低安裝不明外掛的風險。
+💡 這 5 款工具分別解決不同問題：
+FreeLLMAPI：使用額度
+Lemo Opuscar：動畫與影片
+Ponytail：輸出效率
+Agent Reach：網路資料
+NVIDIA SkillSpector：安全防護
+🔥 與其只使用 Claude Code 的基本功能，不如依照自己的工作需求擴充工具，打造一套更完整的 AI 工作環境！
+⚠️ 提醒：免費 Token、模型支援、效能提升及平台存取能力，均以各專案目前的實際規格與使用條款為準。安裝第三方 Skills 或 Plugins 前，也建議先檢查來源與權限。
+#ClaudeCode #AIPlugins #FreeLLMAPI #PonytailAI #NVIDIAAI
+uploader: AIharrylee
+upload_date: 20261204
+duration: 67.166
+view_count: 9546
+like_count: None
+comment_count: None
+webpage_url: https://m.facebook.com/watch/?v=1674314734494596&_rdr
