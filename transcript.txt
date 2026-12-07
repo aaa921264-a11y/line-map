@@ -1,0 +1,27 @@
+lang=zh p=1.00 model=small dur=52s
+[0s] 有人剛剛做出了全世界最強的Clot工具
+[4s] 60個AI Agent同一個時間一起在幫你工作
+[7s] 它叫Rough Flow
+[8s] 不是一個AI Agent什麼都自己去做
+[11s] 而是一個Agent負責planning
+[12s] 另一個Agent負責寫code
+[14s] 另一個負責跑test
+[15s] 再一個專門check安全的AI Agent
+[18s] 而且你可以讓幾十個Agent同時一起去工作
+[21s] 可是最誇張的是
+[22s] 是它怎麼樣處理那些模型
+[24s] 簡單的工作會自動分給免費的模型去做
+[27s] 比較難的工作才送去那些真的比較強的模型
+[31s] 來幫你去做
+[31s] 照這個項目的說法
+[33s] 其實這樣可以幫你把Clot API的費用
+[35s] 砍掉大概75%
+[37s] 而且整個東西是Open Source的
+[39s] 不用另外再去subscribe什麼東西
+[41s] 所以不再是一個AI Agent
+[43s] 一步一步的幫你把那份工作做完
+[45s] 你等於有了一間AI公司
+[47s] 60個員工一起在運作
+[49s] 你可以comment swarm
+[50s] 我把link直接send給你
+[51s] See you next time

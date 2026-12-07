@@ -1,0 +1,21 @@
+title: Video by aarongpt.ai
+description: 60个AI agents同时帮你开工
+
+一个 AI 慢慢做完整份工作，已经过时了。
+
+Ruflo 装进 Claude Code，60 个 AI agents 分工：有的做 plan，有的写 code，有的跑 test、check 安全，全部同时在做。
+
+简单的工作自动丢给便宜的模型，难的才用强的，官方说 Claude API 费用可以省大概 75%。
+
+开源，不用另外订阅。
+
+留言 “SWARM”，我把整套 setup send 给你 👇
+
+#ClaudeCode #AIAgents #Ruflo #AI工具 #开源
+uploader: Aaron Chew | Ai Made Simple
+upload_date: 20261206
+duration: None
+view_count: None
+like_count: 849
+comment_count: 1397
+webpage_url: https://www.instagram.com/reel/Dgm3HmHpaxO/?dmpr=MW1hYzV2eWZleWZtMg%3D%3D
