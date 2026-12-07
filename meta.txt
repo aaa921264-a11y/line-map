@@ -1,0 +1,24 @@
+title: Video by your.engineer.ben
+description: 安裝第一名的 skill，你沒聽過 🔍
+
+skills.sh（Vercel 做的 skill 排行榜）第一名：find-skills，460 萬次安裝，比第二名多一倍以上。它只做一件事——幫你找 skill：
+・問一句「有沒有 skill 能做這件事？」，它去整個開放目錄搜尋
+・推薦前先檢查：安裝數最好超過 1,000、來源是不是官方、GitHub 星星夠不夠
+・一行指令安裝，Claude Code、Codex、Cursor 都能用（要先有 Node.js）
+
+⚠️ skill 是別人寫的指令，裝之前要看它會做什麼；安裝數多不等於一定安全
+
+想看更完整的內容，留言「skill」，我傳給你（安裝指令＋怎麼挑才安全，整理成文章）📩
+追蹤 @your.engineer.ben，Claude 工具我都先查證再分享
+
+畫面：skills.sh 排行榜、GitHub vercel-labs/skills（MIT）11/29 截圖
+題目參考 IG @aimortal.ig，數字依當日 skills.sh 重新查證
+
+#claudecode #claude #aiskills #ai工具 #vercel
+uploader: 什麼都想做的工程師 阿班
+upload_date: 20261202
+duration: None
+view_count: None
+like_count: 430
+comment_count: 405
+webpage_url: https://www.instagram.com/reel/DgbplwnuGsd/?knvt=ZjE4enpoYTF6MDE%3D
