@@ -1,0 +1,15 @@
+title: Video by chaskawu
+description: Claude Code 額度不夠用？輝達有一個免費的寫程式 AI 可以直接頂上。用 OpenCode 三步就能接上免費 API 開始寫。
+留言「輝達」，免費 API 的完整申請步驟我私訊給你。
+
+資料：NVIDIA Nemotron 3 Ultra 模型卡與研究頁（2026/6）、OpenRouter
+5.9 倍為對 GLM-5.1 的推論吞吐量（8k 輸入／64k 輸出）；免費端點有次數限制
+
+#ai一分鐘懂 #nvidia #輝達 #ai寫程式 #開源
+uploader: AI 小白｜Chaskawu
+upload_date: 20261206
+duration: None
+view_count: None
+like_count: 549
+comment_count: 202
+webpage_url: https://www.instagram.com/reel/DgnPY3liZZQ/?cnvx=aXJiN3dtbG5kbWNn
