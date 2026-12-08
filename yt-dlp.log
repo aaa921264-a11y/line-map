@@ -1,0 +1,9 @@
+[generic] Extracting URL: https://www.facebook.com/share/r/1E6ywroaXa/?mibextid=wwXIfr
+[generic] ?mibextid=wwXIfr: Downloading webpage
+[redirect] Following redirect to https://www.facebook.com/reel/1118973367551710?fs=e&mibextid=wwXIfr&rdid=Urn5m16Hmw9oD6LX&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2Fr%2F1E6ywroaXa%2F%3Fmibextid%3DwwXIfr
+[facebook:reel] Extracting URL: https://www.facebook.com/reel/1118973367551710?fs=e&mibextid=wwXIfr&rdid=Urn5m16Hmw9oD6LX&share_u...%3Fmibextid%3DwwXIfr
+[facebook] Extracting URL: https://m.facebook.com/watch/?v=1118973367551710&_rdr
+[facebook] 1118973367551710: Downloading webpage
+[facebook] 1118973367551710: Downloading webpage
+WARNING: [facebook] The extractor is attempting impersonation, but none of these impersonate targets are available: chrome-99. If you encounter errors, then see  https://github.com/yt-dlp/yt-dlp#impersonation  for information on installing the required dependencies
+ERROR: [facebook] 1118973367551710: No video found. Check if this post is accessible in your browser without being logged-in. If it is not, then use --cookies-from-browser or --cookies for the authentication. See  https://github.com/yt-dlp/yt-dlp/wiki/FAQ#how-do-i-pass-cookies-to-yt-dlp  for how to manually pass cookies. Otherwise, if the post is accessible in browser without being logged-in, please report this issue on  https://github.com/yt-dlp/yt-dlp/issues?q= , filling out the appropriate issue template. Confirm you are on the latest version using  yt-dlp -U
