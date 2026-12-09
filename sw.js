@@ -1,4 +1,4 @@
-// 正式版離線快取(v10.75)
+// 正式版離線快取(v10.75;v10.76 加上依指紋更新)
 // 網頁:先用網路,沒網路用上次存的。電桿 d/、街道 roads/、照片 p/ t/:先用存的,背景再更新。
 // 索引、文字備註、巡視紀錄:先用網路,沒網路用存的。電子地圖/空照圖:最多存 400 張,超過就刪最舊的。
 // 測試版 beta/ 有自己的 sw.js,這裡不處理。GitHub 上傳(api.github.com)和 version.json 一律走網路。
@@ -17,6 +17,20 @@ self.addEventListener('activate', e => e.waitUntil(
     .then(() => self.clients.claim())
 ));
 
+// git blob 雜湊(和每月更新寫進索引的指紋同一種算法),取前 10 碼
+async function gitHash(buf){
+  const head = new TextEncoder().encode('blob ' + buf.byteLength + '\0'), all = new Uint8Array(head.length + buf.byteLength);
+  all.set(head); all.set(new Uint8Array(buf), head.length);
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-1', all));
+  let s = ''; for(const b of d) s += (b < 16 ? '0' : '') + b.toString(16);
+  return s.slice(0, 10);
+}
+async function storeVerified(k, key, u, hv, res){
+  const buf = await res.arrayBuffer();
+  if(await gitHash(buf) !== hv) return;   // 內容和指紋對不上(例如 GitHub Pages 還沒換成新版):不存,下次再抓
+  await k.put(key, new Response(buf, { headers: { 'Content-Type': 'application/json' } }));
+  for(const q of await k.keys(u.origin + u.pathname, { ignoreSearch: true })) if(q.url !== key) await k.delete(q);
+}
 async function trimTiles(){
   const k = await caches.open(TILES), keys = await k.keys();
   for(let i = 0; i < keys.length - TILE_MAX; i++) await k.delete(keys[i]);
@@ -56,6 +70,22 @@ self.addEventListener('fetch', e => {
   const ph = /\/pole-photo\/([ptinr])\//i.exec(u.pathname);
   const isData = u.pathname.startsWith(BASE + 'd/') || u.pathname.startsWith(BASE + 'roads/');
   if(!isData && !ph) return;
+  const hv = isData && u.searchParams.get('h');
+  if(hv){   // v10.76:有指紋(?h=)的資料檔:指紋一樣就一直用存的;內容核對過指紋才存;存新的就刪掉同一個檔的舊版
+    const key = u.origin + u.pathname + '?h=' + hv;
+    e.respondWith(caches.open(V).then(async k => {
+      const hit = await k.match(key);
+      if(hit) return hit;
+      try{
+        const r = await fetch(req);
+        if(r.ok) e.waitUntil(storeVerified(k, key, u, hv, r.clone()).catch(() => {}));
+        return r;
+      }catch(err){   // 沒網路:就算是上個月的版本也比沒有好
+        return (await k.match(u.origin + u.pathname, { ignoreSearch: true })) || Response.error();
+      }
+    }));
+    return;
+  }
   const key = u.origin + u.pathname;   // 不管 ?t= 之類的參數
   const fresh = /index\.json$/.test(u.pathname) || (ph && /[inr]/.test(ph[1]));   // 會變動的:有網路就用最新的
   e.respondWith(caches.open(V).then(async k => {

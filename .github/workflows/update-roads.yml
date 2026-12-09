@@ -261,6 +261,7 @@ jobs:
           PY
           cp roads/index.json /tmp/old-roads.json 2>/dev/null || true
           python3 build_road_tiles.py roads.geojsonseq roads limits.geojsonseq
+          python3 tools/add_file_hashes.py roads roads/index.json   # v10.76:每個檔的指紋,網頁靠它決定要不要重新下載
 
       - name: 存回 repo
         run: |

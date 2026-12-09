@@ -72,6 +72,7 @@ jobs:
         run: |
           cp d/index.json /tmp/old-index.json
           rm -f d/p*.json && cp build/d/*.json d/ && cp build/lines-index.json d/index.json
+          python3 tools/add_file_hashes.py poles d/index.json   # v10.76:每個檔的指紋,網頁靠它決定要不要重新下載
           python3 - <<'PY'
           idx = open('d/index.json', encoding='utf-8').read().strip()
           lines = open('index.html', encoding='utf-8').read().split('\n')
