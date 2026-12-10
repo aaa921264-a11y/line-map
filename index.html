@@ -968,7 +968,8 @@ html.mfs .north-btn{top:calc(env(safe-area-inset-top,0px) + 112px);}
 (function(){
 'use strict';
 const HAS_ROADS = false;
-const SITE_BUILD = "20261210-192210";
+const SITE_BUILD = "20261210-235426";
+// v10.85 使用人數統計（GoatCounter）：不用 token,所有人打開網站都計入；搜尋統計畫面上方顯示人次
 // v10.84 第一次打開跳出提示框指向「使用說明」（每支手機只出現一次）
 // v10.83 搜尋列「線路」旁新增「使用說明」:彈窗，依功能分類，步驟＋紅框截圖（圖片在 help/）
 // v10.82 圖號格線與座標字母（像 DD）預設關閉，右側「格線」鈕手動開關
@@ -4325,6 +4326,32 @@ function ssHourSvg(hour){
   [0, 6, 12, 18, 23].forEach(h => { s += '<text x="' + (pl + h * bw + bw / 2).toFixed(1) + '" y="' + (H - 3) + '" text-anchor="middle" font-size="10" fill="var(--muted)">' + h + '</text>'; });
   return s + '</svg>';
 }
+// ---------- v10.85 使用人數(GoatCounter):不用 token,任何人打開網站都會計入;不用 Cookie ----------
+// 統計程式在檔案最後的 <script data-goatcounter>。這裡讀公開的總數顯示在統計畫面上方(GoatCounter 最多 4 小時更新一次)。
+const GC_SITE = 'https://line-map.goatcounter.com';
+let SSGC = null;   // { t 讀取時間, v: { today, week, month, all } } 或 { t, err: true }
+function ssGcHtml(){
+  return '<div class="card" id="ssGc" style="margin-bottom:12px"><div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px"><b style="font-size:15px">網站使用人次（所有人）</b>'
+    + '<a class="btn sm" href="' + GC_SITE + '/" target="_blank" rel="noopener">完整報表</a></div><div class="gc-body">' + ssGcInner() + '</div>'
+    + '<p class="hint" style="margin:8px 0 0">不管有沒有輸入 token,打開網站就算一次（同一支手機 8 小時內只算一次）。數字最多晚 4 小時更新。完整報表要登入 GoatCounter。</p></div>';
+}
+function ssGcInner(){
+  if(!SSGC) return '<div class="empty" style="padding:6px 0">讀取中…</div>';
+  if(SSGC.err) return '<div class="empty" style="padding:6px 0">現在讀不到（沒網路或剛開始統計還沒有資料）。</div>';
+  const v = SSGC.v, tile = (n, t) => '<div class="stat"><b>' + esc(n) + '</b><span>' + t + '</span></div>';
+  return '<div class="stats">' + tile(v.today, '今天') + tile(v.week, '近 7 天') + tile(v.month, '近 30 天') + tile(v.all, '開始統計至今') + '</div>';
+}
+async function ssGcFill(){
+  const paint = () => { const b = document.querySelector('#ssGc .gc-body'); if(b) b.innerHTML = ssGcInner(); };
+  if(SSGC && Date.now() - SSGC.t < 10 * 60e3) return paint();
+  if(ssGcFill.busy) return; ssGcFill.busy = true;
+  const get = async q => { try{ const r = await fetch(GC_SITE + '/counter/TOTAL.json' + q, { credentials: 'omit', cache: 'no-store' }); if(r.status === 404) return '0'; if(!r.ok) return null; return String((await r.json()).count || '0'); }catch(e){ return null; } };
+  try{
+    const [today, week, month, all] = await Promise.all(['?start=' + ymd(Date.now()), '?start=week', '?start=month', ''].map(get));
+    SSGC = all === null ? { t: Date.now(), err: true } : { t: Date.now(), v: { today: today || '—', week: week || '—', month: month || '—', all } };
+  }finally{ ssGcFill.busy = false; }
+  paint();
+}
 function ssBody(){
   if(SSR.rows === null) return '<div class="empty">讀取中…</div>';
   const sid = ssSid(), name = rMe();
@@ -4359,7 +4386,7 @@ function ssShell(inner, withTabs){
   return '<div class="sheet"><div class="lh"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>搜尋統計</b><span class="hint"></span><button class="btn sm" type="button" data-ss="close">關閉</button></div>'
     + (withTabs ? '<div class="seg-tabs" role="tablist"><button role="tab" type="button" data-ss="scope" data-v="all" aria-selected="' + (SSR.scope === 'all') + '">全員</button><button role="tab" type="button" data-ss="scope" data-v="me" aria-selected="' + (SSR.scope === 'me') + '">我個人</button></div>'
       + '<div class="rc-filt"><select data-ssf="range" aria-label="統計範圍">' + [[1, '本月'], [3, '近 3 個月'], [12, '近 12 個月']].map(([v, n]) => '<option value="' + v + '"' + (SSR.range === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' : '')
-    + '<div class="lbody">' + inner + '</div></div>';
+    + '<div class="lbody">' + ssGcHtml() + inner + '</div></div>';
 }
 function ssPaint(){
   const el = $('ssSheet'); if(!el || el.hidden) return;
@@ -4368,12 +4395,13 @@ function ssPaint(){
   try{ inner = ssBody(); }catch(e){ inner = '<div class="warnbox">統計畫面出錯了，其他功能不受影響。請按關閉後再試一次。</div>'; }
   el.innerHTML = ssShell(inner, true);
   const nb = el.querySelector('.lbody'); if(nb) nb.scrollTop = sc;
+  ssGcFill();
 }
 async function ssRender(reload){
   const el = $('ssSheet'); if(!el || el.hidden) return;
   if(!ghTok()){ el.innerHTML = ssShell('<div class="card"><p style="margin:0 0 8px;font-size:15px;line-height:1.6">搜尋統計是給<b>管理的同事</b>看大家常查哪些桿與路段。</p>'
     + '<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:var(--muted)">一般使用不需要開這裡，你的搜尋一樣會匿名計入統計。</p>'
-    + '<details><summary style="font-size:14px;color:var(--muted);cursor:pointer">我是管理的同事，要輸入 token</summary><div class="rc-tok" style="margin-top:10px">' + tokFormHtml('ss') + '</div></details></div>', false); return; }
+    + '<details><summary style="font-size:14px;color:var(--muted);cursor:pointer">我是管理的同事，要輸入 token</summary><div class="rc-tok" style="margin-top:10px">' + tokFormHtml('ss') + '</div></details></div>', false); ssGcFill(); return; }
   if(reload || SSR.rows === null){
     SSR.rows = null; SSR.err = false; ssPaint(); ssFlushSoon(0);
     try{
@@ -5862,5 +5890,7 @@ window.__lmHelp = { open: openHelp, data: H };
 
 })();
 </script>
+<!-- v10.85 使用人數統計(GoatCounter,不用 Cookie);沒網路時載入失敗不影響網站 -->
+<script data-goatcounter="https://line-map.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
