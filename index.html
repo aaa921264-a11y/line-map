@@ -968,7 +968,8 @@ html.mfs .north-btn{top:calc(env(safe-area-inset-top,0px) + 112px);}
 (function(){
 'use strict';
 const HAS_ROADS = false;
-const SITE_BUILD = "20261210-130954";
+const SITE_BUILD = "20261210-192210";
+// v10.84 第一次打開跳出提示框指向「使用說明」（每支手機只出現一次）
 // v10.83 搜尋列「線路」旁新增「使用說明」:彈窗，依功能分類，步驟＋紅框截圖（圖片在 help/）
 // v10.82 圖號格線與座標字母（像 DD）預設關閉，右側「格線」鈕手動開關
 let gridOn = false; try{ gridOn = localStorage.getItem('lm:gridOn') === '1'; }catch(e){}
@@ -5640,6 +5641,16 @@ html.fm .tabbar{grid-column:4;}
 .help .hx-b figcaption{font-size:13px; color:var(--muted); text-align:center; margin-top:4px;}
 .help .hx-tip{margin:8px 0 0; padding:8px 10px; border-radius:8px; background:var(--accent-wash); font-size:14px; line-height:1.6;}
 .help .hx-none{text-align:center; color:var(--muted); padding:20px 0;}
+/* v10.84 第一次打開：指向「使用說明」的提示 */
+.hx-hint{position:fixed; z-index:60; width:min(300px, calc(100vw - 24px)); background:var(--surface); color:var(--fg); border:2px solid var(--accent); border-radius:14px; box-shadow:0 8px 28px rgba(0,0,0,.28); padding:14px 14px 12px; animation:hxIn .2s ease-out;}
+.hx-hint::before{content:""; position:absolute; top:-11px; left:var(--ax, 50%); width:18px; height:18px; margin-left:-9px; background:var(--surface); border-left:2px solid var(--accent); border-top:2px solid var(--accent); transform:rotate(45deg); border-top-left-radius:3px;}
+.hx-hint b{display:block; font-size:17px; margin-bottom:4px;}
+.hx-hint p{margin:0 0 12px; font-size:15px; line-height:1.6;}
+.hx-hint .hx-hbtns{display:flex; gap:8px;}
+.hx-hint .hx-hbtns .btn{flex:1; min-height:44px;}
+#helpBtn.hx-glow{box-shadow:0 0 0 3px var(--accent); }
+@keyframes hxIn{from{opacity:0; transform:translateY(-6px);} to{opacity:1; transform:none;}}
+@media (prefers-reduced-motion:reduce){.hx-hint{animation:none;}}
 .help .hx-foot{font-size:13px; color:var(--muted); text-align:center; margin:16px 0 8px;}
 </style>
 <script>/* v10.83 使用說明：搜尋列「線路」旁的按鈕，按下開彈窗；圖片放 help/，看過一次就存在手機（sw.js） */
@@ -5805,6 +5816,50 @@ function openHelp(){
 const b = $('helpBtn');
 if(b) b.addEventListener('click', openHelp);
 window.__lmHelp = { open: openHelp, data: H };
+// v10.84 第一次打開網頁：跳出提示框指向「使用說明」，按過任一鈕或打開說明後，這支手機就不再出現（lm:helpSeen）
+(function(){
+  const KEY = 'lm:helpSeen';
+  let seen = false; try { seen = localStorage.getItem(KEY) === '1'; } catch(e){}
+  if(seen || !b) return;
+  let box = null, tries = 0;
+  const mark = () => { try { localStorage.setItem(KEY, '1'); } catch(e){} };
+  const hide = () => { if(box){ box.remove(); box = null; } b.classList.remove('hx-glow'); window.removeEventListener('resize', place); };
+  function place(){
+    if(!box) return;
+    const r = b.getBoundingClientRect();
+    if(!r.width){ box.style.display = 'none'; return; }
+    box.style.display = '';
+    const w = box.offsetWidth, vw = document.documentElement.clientWidth;
+    const cx = r.left + r.width / 2;
+    const left = Math.max(12, Math.min(vw - w - 12, cx - w / 2));
+    box.style.left = left + 'px'; box.style.top = (r.bottom + 14) + 'px';
+    box.style.setProperty('--ax', Math.max(20, Math.min(w - 20, cx - left)) + 'px');
+  }
+  function show(){
+    box = document.createElement('div');
+    box.className = 'hx-hint'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '操作說明提示');
+    box.innerHTML = '<b>第一次使用嗎？</b><p>按上面的「使用說明」，有每個功能的操作步驟和圖片。</p>'
+      + '<div class="hx-hbtns"><button class="btn ghost" type="button" data-hh="ok">知道了</button><button class="btn" type="button" data-hh="open">看說明</button></div>';
+    document.body.appendChild(box);
+    b.classList.add('hx-glow');
+    place();
+    window.addEventListener('resize', place);
+    box.addEventListener('click', e => {
+      const t = e.target.closest('[data-hh]'); if(!t) return;
+      mark(); hide();
+      if(t.dataset.hh === 'open') openHelp();
+    });
+  }
+  b.addEventListener('click', () => { mark(); hide(); });
+  // 等開啟定位視窗等其他彈窗關掉、按鈕看得到才跳出
+  (function wait(){
+    if(box || tries++ > 400) return;
+    const ov = $('overlay'), busy = (ov && ov.children.length) || $('gpsGate') || document.querySelector('.modal:not([hidden])');
+    if(!busy && b.getBoundingClientRect().width) return setTimeout(() => { const ov2 = $('overlay'); if((ov2 && ov2.children.length) || $('gpsGate')) return wait(); show(); }, 800);
+    setTimeout(wait, 700);
+  })();
+})();
+
 })();
 </script>
 </body>
