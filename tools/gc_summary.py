@@ -25,7 +25,7 @@ def get(path, params):
             if e.code == 429:
                 time.sleep(2 + i * 2)
                 continue
-            sys.exit(f'GoatCounter API 錯誤 {e.code}:{e.read()[:300]!r}')
+            raise RuntimeError(f'GoatCounter API 錯誤 {e.code}:{e.read()[:300]!r}(網址 {url})')
     sys.exit('GoatCounter API 一直太忙，下次再試')
 
 
@@ -33,9 +33,17 @@ def main(out):
     if not os.environ.get('GOATCOUNTER_KEY', '').strip():
         print('還沒設定 GOATCOUNTER_KEY(repo 的 Settings → Secrets and variables → Actions),這次先跳過')
         return
-    now = datetime.datetime.now(TZ).replace(minute=0, second=0, microsecond=0) + datetime.timedelta(hours=1)
-    start = (now - datetime.timedelta(days=DAYS)).replace(hour=0)
-    base = {'start': start.isoformat(), 'end': now.isoformat(), 'limit': 100}
+    utc = datetime.timezone.utc
+    now = datetime.datetime.now(utc).replace(minute=0, second=0, microsecond=0)
+    start = now - datetime.timedelta(days=DAYS)
+    fmt = lambda d: d.strftime('%Y-%m-%dT%H:%M:%SZ')
+    base = {'start': fmt(start), 'end': fmt(now), 'limit': 100}
+    if os.environ.get('GC_DEBUG'):
+        for name, path, prm in [('預設', '/stats/hits', {}), ('UTC', '/stats/hits', base), ('total', '/stats/total', {'start': fmt(start), 'end': fmt(now)})]:
+            try:
+                j = get(path, prm); print(name, '成功', json.dumps(j, ensure_ascii=False)[:300])
+            except Exception as e:
+                print(name, '失敗', e)
     paths, hours, visits, seen = [], [0] * 24, 0, []
     while True:
         j = get('/stats/hits', dict(base, exclude_paths=seen) if seen else base)

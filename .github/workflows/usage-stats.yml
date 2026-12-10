@@ -25,6 +25,7 @@ jobs:
       - name: 整理
         env:
           GOATCOUNTER_KEY: ${{ secrets.GOATCOUNTER_KEY }}
+          GC_DEBUG: '1'
         run: python3 tools/gc_summary.py stats/summary.json
       - name: 存回 repo
         run: |
