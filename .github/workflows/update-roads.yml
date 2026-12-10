@@ -112,6 +112,20 @@ jobs:
               if h and 1 <= h <= 10: a['h'] = round(h, 2)
               return a
 
+          # v10.81 不能開進去的路:私有／禁止通行／重型車禁行／未鋪裝土路,標成 x=1(導航不走,全台都標)
+          NOPE = {'no', 'private'}
+          OKV = {'yes', 'designated', 'permissive', 'destination', 'delivery', 'customers'}
+          def restricted(tags):
+              for k in ('motor_vehicle', 'vehicle', 'motorcar'):
+                  v = tags.get(k)
+                  if v in OKV: return False
+                  if v in NOPE: return True
+              if tags.get('hgv') in NOPE: return True
+              if tags.get('access') in NOPE: return True
+              if tags.get('tracktype') in ('grade4', 'grade5'): return True
+              if tags.get('surface') in ('dirt', 'ground', 'earth', 'sand', 'mud', 'grass', 'gravel', 'unpaved', 'compacted', 'fine_gravel') and tags.get('highway') in ('track', 'service', 'unclassified', 'residential', 'living_street', 'road'): return True
+              return False
+
           def features(path):
               with open(path, encoding='utf-8') as f:
                   head = f.read(1); f.seek(0)
@@ -186,7 +200,7 @@ jobs:
                   c = CLASS.get(hw) or (NAMED_ONLY.get(hw) if name else None)
                   lines0 = [g.get('coordinates')] if g.get('type') == 'LineString' else g.get('coordinates', []) if g.get('type') == 'MultiLineString' else []
                   if not c and hw == 'track' and any(in_attr(l) for l in lines0 if l): c = 'd'   # 桃園:沒有路名的產業道路也收
-                  if not c and hw in ('service', 'track') and tags.get('service') not in SMALL_SKIP and tags.get('access') != 'no' and tags.get('area') != 'yes': c = 's'
+                  if not c and hw in ('service', 'track') and tags.get('service') not in SMALL_SKIP and tags.get('area') != 'yes': c = 's'
                   if not c: skipped += 1; continue
                   lines = [g['coordinates']] if g.get('type') == 'LineString' else g.get('coordinates', []) if g.get('type') == 'MultiLineString' else []
                   for ln in lines:
@@ -196,6 +210,7 @@ jobs:
                       if in_attr(pts):
                           r['a'] = attrs(tags, hw, name)
                           if r['a'].get('o') == -1: r['p'] = pts[::-1]; r['a']['o'] = 1   # 單行一律存成「沿著點的順序走」
+                      if restricted(tags): r['a'] = dict(r.get('a') or {}, x=1)
                       roads.append(r)
               roads = merge(roads)
               for r in roads: r['p'] = [[round(x, 5), round(y, 5)] for x, y in simplify(r['p'], 2.0)]
