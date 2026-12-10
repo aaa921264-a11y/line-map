@@ -1,0 +1,36 @@
+name: 整理全員使用統計
+
+# 每小時把 GoatCounter 近 30 天的數字整理成 stats/summary.json,
+# 定位地圖「搜尋統計 → 使用情形／待改善」會讀這個檔。
+# 需要 repo secret:GOATCOUNTER_KEY(GoatCounter 的 API 金鑰)。
+# 想馬上更新:Actions → 整理全員使用統計 → Run workflow
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: site-update
+  cancel-in-progress: false
+
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: 整理
+        env:
+          GOATCOUNTER_KEY: ${{ secrets.GOATCOUNTER_KEY }}
+        run: python3 tools/gc_summary.py stats/summary.json
+      - name: 存回 repo
+        run: |
+          git config user.name "line-map-bot"
+          git config user.email "line-map-bot@users.noreply.github.com"
+          git add stats
+          if git diff --cached --quiet; then echo "沒有變更"; exit 0; fi
+          git commit -m "更新全員使用統計 $(TZ=Asia/Taipei date '+%Y-%m-%d %H:%M')"
+          for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 10; done

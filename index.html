@@ -968,7 +968,9 @@ html.mfs .north-btn{top:calc(env(safe-area-inset-top,0px) + 112px);}
 (function(){
 'use strict';
 const HAS_ROADS = false;
-const SITE_BUILD = "20261210-235426";
+const SITE_BUILD = "20261211-003117";
+const SITE_VER = "v10.86";
+// v10.86 全員使用統計：功能、搜尋、導航、升空車、錯誤等都匿名計入（GoatCounter 事件）,統計畫面新增「使用情形」「待改善」
 // v10.85 使用人數統計（GoatCounter）：不用 token,所有人打開網站都計入；搜尋統計畫面上方顯示人次
 // v10.84 第一次打開跳出提示框指向「使用說明」（每支手機只出現一次）
 // v10.83 搜尋列「線路」旁新增「使用說明」:彈窗，依功能分類，步驟＋紅框截圖（圖片在 help/）
@@ -1773,7 +1775,7 @@ function navGroup(o){
   return '<span class="navgrp"><button class="btn sm" type="button" data-nav="go" data-ll="' + ll + '">導航</button>'
     + '<button class="btn sm" type="button" data-nav="pick" data-ll="' + ll + '" aria-label="選擇導航 App">▾</button></span>';
 }
-function openNav(app, ll){ const a = document.createElement('a'); a.href = navUrl(app, ll); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+function openNav(app, ll){ gcNav(app, ll); const a = document.createElement('a'); a.href = navUrl(app, ll); a.target = '_blank'; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
 function openNavPick(ll){
   const ov = $('overlay'), cur = navPref();
   ov.innerHTML = '<div class="modal"><div class="sheet"><p><b>用哪個 App 導航？</b>\n選好後這支手機都會直接用它，之後按「▾」可以改。</p>'
@@ -2788,6 +2790,7 @@ function stopGps(){ if(watchId != null){ navigator.geolocation.clearWatch(watchI
 function showGpsErr(html){ const el = $('gpsErr'); el.innerHTML = html; el.hidden = false; $('gpsStart').hidden = false; setChip('沒有定位', true); }
 function onGpsErr(err){
   if(err.code === 1){
+    gcEv('定位/拒絕定位權限');
     stopGps();
     try{ localStorage.removeItem('lm:gpsOk'); }catch(e){}
     showGpsErr('<b>沒有定位權限。</b>iPhone 請到「設定 → 隱私權與安全性 → 定位服務」確認已開啟，並在下方「Safari 網站」選「使用 App 期間」;'
@@ -2804,7 +2807,7 @@ function onGpsErr(err){
 function onFix(pos){
   const c = pos.coords;
   const fix = { lat: c.latitude, lng: c.longitude, acc: c.accuracy || 999, heading: c.heading, speed: c.speed, t: pos.timestamp || Date.now() };
-  me = fix; lastFixAt = Date.now();
+  me = fix; lastFixAt = Date.now(); gcFix(fix.acc);
   rotSync();
   document.documentElement.classList.remove('no-fix');
   try{ if(!localStorage.getItem('lm:gpsOk')) localStorage.setItem('lm:gpsOk', '1'); }catch(e){}
@@ -3099,7 +3102,7 @@ function renderPlace(){
     + '<button class="btn bk-entry" type="button" data-act="bkroute">🚛 升空車路線（避開窄路）' + (me ? '' : '<small>會先開啟定位</small>') + '</button>'
     + (pole ? '<div id="poleHist" class="phist" hidden></div>' : '')
     + (pole && typeof betaPoleExtras === 'function' ? betaPoleExtras(pole) : '')
-    + (pole ? photoHtml(pole) : '') + '</div>';
+    + (pole ? photoHtml(pole) : '') + (pole ? gcRepBtn(pole) : '') + '</div>';
   if(pole) poleHist(pole);
 }
 // ---------- 事故熱點（用「巡視紀錄」裡有位置的事故，地圖上畫紅圈，數字是筆數） ----------
@@ -3737,7 +3740,7 @@ async function offOpen(){
     const sel = Array.from(OFF.sel), plan = offPlan(sel), list = Array.from(plan.keys()); if(!list.length) return;
     try{ localStorage.setItem('lm:offd', JSON.stringify(sel)); }catch(e){}
     try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); }catch(e){}
-    OFF.busy = true; OFF.stop = false; paint();
+    OFF.busy = true; OFF.stop = false; paint(); sel.forEach(d => gcEv('離線下載/' + d));
     let i = 0, ok = 0, fail = 0, got = 0, total = 0; plan.forEach(v => total += v.bytes);
     const prog = () => { const p = $('offProg'); if(p) p.textContent = '下載中 ' + (ok + fail) + ' / ' + list.length + ' 個檔' + (total ? '(' + offMB(got) + ' / ' + offMB(total) + ')' : '') + (fail ? ',' + fail + ' 個失敗' : ''); };
     const step = async () => {
@@ -4206,6 +4209,300 @@ document.addEventListener('click', e => {
   if(b.dataset.act === 'follow') setFollow(true);
   if(b.dataset.act === 'show-pole'){ const p = S.poles.find(x => x.id === b.dataset.id); if(p) selectPole(p); }
 });
+// ---------- v10.86 全員使用統計（GoatCounter 事件）：不用 token,所有人都計入；不記錄是誰，不用 Cookie ----------
+// 每個功能送一筆「事件」(名稱像 功能/act=nav、搜尋/方式/電桿)。GitHub Actions 每小時把 GoatCounter 的數字整理成 stats/summary.json,
+// 統計畫面的「使用情形」「待改善」讀這個檔。沒網路或被廣告阻擋器擋掉時就不記，網站照常運作。
+// 同一個名稱 3 秒內只送一次；地址類的搜尋失敗不記內容；錯誤訊息裡引號內的文字(可能是使用者輸入)會換成「…」。
+const GC = { last: {}, q: [], sOk: false, sT: 0, errs: new Set(), fix: false };
+function gcEv(path, title){
+  try{
+    path = String(path || '').replace(/\s+/g, ' ').trim().slice(0, 180); if(!path) return;
+    const now = Date.now(); if(GC.last[path] && now - GC.last[path] < 3000) return; GC.last[path] = now;
+    const o = { path, title: String(title || path).slice(0, 120), event: true };
+    if(window.goatcounter && window.goatcounter.count) window.goatcounter.count(o);
+    else if(GC.q.length < 60) GC.q.push(o);
+  }catch(e){}
+}
+(function gcWait(n){
+  if(window.goatcounter && window.goatcounter.count){ GC.q.splice(0).forEach(o => { try{ window.goatcounter.count(o); }catch(e){} }); return; }
+  if(n < 90) setTimeout(() => gcWait(n + 1), 1000);
+})(0);
+const gcLL = (lat, lng, d) => (+lat).toFixed(d || 4) + ',' + (+lng).toFixed(d || 4);
+function gcArea(e){
+  try{
+    let m = e && e.line && LINE_META.get(e.line);
+    if(!m && e && typeof e.lat === 'number'){ const p = S.poles.find(x => Math.abs(x.lat - e.lat) < 1e-6 && Math.abs(x.lng - e.lng) < 1e-6); if(p) m = LINE_META.get(p.line); }
+    if(m && m.dist) return m.dist;
+    if(e && typeof e.lat === 'number'){ const c = ssCounty({ lat: e.lat, lng: e.lng }); if(c) return c; }
+  }catch(x){}
+  return '未知';
+}
+const gcClean = t => String(t || '').replace(/[「『“"][^」』”"]*[」』”"]/g, '…').replace(/https?:\/\/\S+/g, '網址').replace(/\d+/g, '#').replace(/\s+/g, ' ').trim();
+// 按鈕的名字：優先用 data-xxx="短代碼"、再來 id、連結的網域、最後才是按鈕上的短文字（去掉數字）
+const GC_SKIP = /^(id|k|pid|pno|pole|i|n|r|c|ln|rest|addr|copy|todogo|phist|phtab|pk|src|w|h|t0|idx|ix|key|no|line|lat|lng)$/;
+function gcName(el){
+  let k = '';
+  for(const a of el.attributes){
+    if(a.name.indexOf('data-') !== 0) continue;
+    const nm = a.name.slice(5), v = a.value || '';
+    if(!/^[a-z][a-z0-9-]{0,15}$/.test(nm) || GC_SKIP.test(nm)) continue;
+    k = nm + (v && /^[a-z0-9_-]{1,20}$/i.test(v) && !/\d{3,}/.test(v) ? '=' + v : ''); break;
+  }
+  if(!k && el.id && !/\d{3,}/.test(el.id)) k = '#' + el.id;
+  if(!k && el.tagName === 'A' && el.href){ try{ const u = new URL(el.href, location.href); k = 'link=' + (u.origin === location.origin ? u.pathname.replace(/^.*\//, '') || 'home' : u.hostname + (u.pathname.split('/')[1] ? '/' + u.pathname.split('/')[1] : '')); }catch(e){} }
+  const raw = (el.getAttribute('aria-label') || el.title || el.textContent || '').replace(/\s+/g, ' ').trim();
+  const lab = gcClean(raw).replace(/#/g, '').trim().slice(0, 16);
+  if(!k && lab && raw.length <= 16) k = 'btn=' + lab;
+  return k ? { k, t: lab || k } : null;
+}
+document.addEventListener('click', e => {
+  try{
+    if(!e.isTrusted) return;   // 程式自己按的（例如開導航用的暫時連結）不算
+    const el = e.target.closest && e.target.closest('button,a,[role="button"],summary'); if(!el) return;
+    const n = gcName(el); if(n) gcEv('功能/' + n.k + (/^a=/.test(n.k) && n.t !== n.k ? '/' + n.t : ''), n.t);
+  }catch(x){}
+}, true);
+document.addEventListener('change', e => {
+  try{
+    const el = e.target; if(!el || !/^(SELECT|INPUT)$/.test(el.tagName) || (el.tagName === 'INPUT' && !/checkbox|radio/.test(el.type))) return;
+    const n = gcName(el) || (el.name ? { k: 'name=' + el.name, t: el.name } : null);
+    if(n) gcEv('功能/選擇/' + n.k, n.t);
+  }catch(x){}
+}, true);
+// 搜尋：成功時由 addHist 呼叫；沒有成功就算「找不到」
+function gcSearch(e){
+  try{
+    GC.sOk = true; GC.sT = Date.now();
+    const k = { pole: '電桿', code: '電力座標', road: '路名', addr: '地址' }[e.kind] || '其他';
+    gcEv('搜尋/方式/' + k, k);
+    let a = gcArea(e);
+    if(a === '未知'){ try{ const c = TPC.fromPlane(LMap.cx, LMap.cy); a = gcArea({ lat: c.lat, lng: c.lng }); }catch(x){} }   // 路名：用地圖移過去後的中心
+    gcEv('搜尋/區域/' + a, a);
+    if(e.kind === 'pole' && e.line) gcEv('搜尋/電桿/' + e.line + '|' + (e.no || ''), e.line + (e.no || '') + (typeof e.lat === 'number' ? ' @' + gcLL(e.lat, e.lng) : ''));
+  }catch(x){}
+}
+function gcFail(raw){
+  try{
+    let k = '其他', txt = toHalf(raw).replace(/\s+/g, '').slice(0, 24);
+    try{
+      if(TPC.parse(TPC.normalize(raw))) k = '電力座標';
+      else if(looksAddr(raw) || /\d+\s*號/.test(raw)){ k = '地址'; txt = ''; }
+      else if(parsePoleQuery(raw)) k = '電桿';
+    }catch(e){}
+    gcEv('找不到/' + k + (txt ? '/' + txt : ''), k + (txt ? ':' + txt : ''));
+  }catch(x){}
+}
+{ const _rs = runSearch;
+  runSearch = async function(){
+    const raw = (($('q') || {}).value || '').trim(); GC.sOk = false;
+    try{ return await _rs.apply(this, arguments); }
+    finally{ if(raw && !GC.sOk) gcFail(raw); }
+  };
+}
+// 錯誤：程式錯誤、以及畫面上跳出的失敗訊息
+function gcErr(kind, msg){
+  try{
+    const m = gcClean(msg).slice(0, 60) || '(沒有訊息)';
+    if(GC.errs.has(kind + m) || GC.errs.size > 12) return; GC.errs.add(kind + m);
+    gcEv('錯誤/' + kind + '/' + m, m);
+  }catch(x){}
+}
+window.addEventListener('error', e => { if(e && e.message) gcErr('程式', e.message); });
+window.addEventListener('unhandledrejection', e => { const r = e && e.reason; gcErr('程式', r && r.message ? r.message : String(r || '')); });
+{ const _toast = toast;
+  toast = function(msg){ try{ if(/失敗|錯誤|出錯|無效|無法|不能|讀不到/.test(String(msg))) gcErr('提示', msg); }catch(e){} return _toast.apply(this, arguments); };
+}
+// 表單：開了幾次、存了幾次（看有沒有人開了就放棄）
+{ const _ro = recOpen;
+  recOpen = function(tab, view){ try{ if(view === 'form') gcEv('表單/開啟/' + (tab || (RS && RS.tab) || ''), '開啟表單'); }catch(e){} return _ro.apply(this, arguments); };
+  const _rv = recSave;
+  recSave = async function(){
+    const tab = RS && RS.tab, r = await _rv.apply(this, arguments);
+    try{ if(!RS || RS.view !== 'form') gcEv('表單/存檔/' + (tab || ''), '存檔'); }catch(e){}
+    return r;
+  };
+}
+// 拍照上傳
+{ const _up = uploadPhotos;
+  uploadPhotos = async function(){
+    try{ const r = await _up.apply(this, arguments); gcEv('拍照/上傳成功', '上傳成功'); if(Date.now() - GC.sT < 10 * 60e3) gcEv('流程/搜尋後拍照', '搜尋後拍照'); return r; }
+    catch(e){ gcEv('拍照/上傳失敗', '上傳失敗'); throw e; }
+  };
+}
+// 導航（交給 Google 地圖等 App）
+function gcNav(app, ll){
+  try{
+    const an = { a: 'Apple 地圖', g: 'Google 地圖' }[app] || app || '未知'; gcEv('導航/App/' + an, an);
+    const xy = String(ll).split(',').map(Number), at = { lat: xy[0], lng: xy[1] };
+    let p = null; if(LMap.sel && LMap.sel.indexOf('pole:') === 0) p = S.poles.find(x => 'pole:' + x.id === LMap.sel);
+    const a = gcArea(p && Math.abs(p.lat - at.lat) < 1e-5 && Math.abs(p.lng - at.lng) < 1e-5 ? p : at);
+    gcEv('導航/區域/' + a, a);
+    if(Date.now() - GC.sT < 10 * 60e3) gcEv('流程/搜尋後導航', '搜尋後導航');
+  }catch(x){}
+}
+// 打開網站一次記一次：版本、版面、從主畫面還是瀏覽器開、第一次用還是回訪
+function gcOpen(){
+  try{
+    gcEv('開啟/版本/' + SITE_VER, SITE_VER);
+    gcEv('開啟/版面/' + (document.documentElement.classList.contains('fm') ? '新版面' : '舊版面'));
+    const sa = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone;
+    gcEv('開啟/方式/' + (sa ? '主畫面圖示' : '瀏覽器'));
+    let first = 0; try{ first = +localStorage.getItem('lm:gcFirst') || 0; if(!first) localStorage.setItem('lm:gcFirst', String(Date.now())); }catch(e){}
+    const d = first ? (Date.now() - first) / 864e5 : 0;
+    gcEv('開啟/回訪/' + (!first ? '第一次使用' : d < 7 ? '一週內再次使用' : d < 30 ? '一週後回來' : '一個月後回來'));
+  }catch(x){}
+}
+function gcSpeed(){
+  try{
+    const s = performance.now() / 1000, b = s < 1 ? '1 秒內' : s < 2 ? '1～2 秒' : s < 3 ? '2～3 秒' : s < 5 ? '3～5 秒' : s < 10 ? '5～10 秒' : '超過 10 秒';
+    const c = navigator.connection && navigator.connection.effectiveType, net = !navigator.onLine ? '離線' : c ? ({ 'slow-2g': '很慢', '2g': '2G', '3g': '3G', '4g': '4G 以上' }[c] || c) : '有網路(iPhone 分不出)';
+    gcEv('速度/開啟/' + b + '/' + net, b);
+  }catch(x){}
+}
+window.__gcBoot = () => { gcSpeed(); gcOpen(); };
+function gcFix(acc){
+  if(GC.fix) return; GC.fix = true;
+  gcEv('定位/第一次精度/' + (acc <= 10 ? '10 公尺內' : acc <= 30 ? '10～30 公尺' : acc <= 100 ? '30～100 公尺' : '超過 100 公尺'));
+}
+// 升空車
+const gcSec = s => s < 1 ? '1 秒內' : s < 3 ? '1～3 秒' : s < 6 ? '3～6 秒' : s < 10 ? '6～10 秒' : '超過 10 秒';
+function gcOff(){   // 導航中偏離推薦路線：記離開路線的路口（約 100 公尺）和這趟的目的地
+  try{
+    const P = BK.pts && BK.pts[Math.max(0, Math.min(BK.pts.length - 1, BK.prog || 0))]; if(!P) return;
+    const ll = TPC.fromPlane(P[0], P[1]), D = BK.dest || {};
+    gcEv('升空車/偏離/' + gcLL(ll.lat, ll.lng, 3) + '/' + (D.name || '目的地'), (D.name || '目的地') + (typeof D.lat === 'number' ? ' @' + gcLL(D.lat, D.lng) : ''));
+  }catch(x){}
+}
+// 電桿卡片的「位置不對」回報：只記哪一支桿，不記是誰
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-gcrep]'); if(!b) return;
+  const p = S.poles.find(x => x.id === b.dataset.gcrep); if(!p) return;
+  if(!(await askConfirm('回報「' + shortLine(p.line) + p.poleNo + '」在地圖上的位置不對？只會記下這支桿，不會記錄是誰回報。', { ok: '回報' }))) return;
+  gcEv('回報/位置不對/' + p.line + '|' + p.poleNo, p.line + p.poleNo + ' @' + gcLL(p.lat, p.lng));
+  try{ const k = 'lm:gcRep', s = JSON.parse(localStorage.getItem(k) || '[]'); if(!s.includes(p.id)){ s.push(p.id); localStorage.setItem(k, JSON.stringify(s.slice(-200))); } }catch(x){}
+  toast('已回報，謝謝'); renderPlace();
+});
+function gcRepBtn(p){
+  let done = false; try{ done = JSON.parse(localStorage.getItem('lm:gcRep') || '[]').includes(p.id); }catch(e){}
+  return '<div style="text-align:right;margin-top:6px"><button class="linkish" type="button" data-gcrep="' + esc(p.id) + '" style="font-size:13px;color:var(--muted)"' + (done ? ' disabled>已回報位置不對' : '>這支桿位置不對？回報') + '</button></div>';
+}
+// ---------- v10.86 統計畫面：「使用情形」「待改善」(讀 stats/summary.json,所有人的資料，約每小時更新) ----------
+let GCS = null, GCS_ERR = '', GCS_AT = 0, GC_NOPH = null;
+async function gcSumLoad(force){
+  if(!force && GCS && Date.now() - GCS_AT < 10 * 60e3) return gcSumPaint();
+  GCS_ERR = '';
+  try{
+    const r = await fetch('stats/summary.json?t=' + Date.now(), { cache: 'no-store' });
+    if(r.status === 404) GCS_ERR = 'wait';
+    else if(!r.ok) GCS_ERR = 'net';
+    else { GCS = await r.json(); GCS_AT = Date.now(); GC_NOPH = null; }
+  }catch(e){ GCS_ERR = 'net'; }
+  gcSumPaint();
+}
+function gcSumPaint(){
+  const el = $('ssSheet'); if(!el || el.hidden || SSR.view === 'old') return;
+  const b = el.querySelector('.gc-sum'); if(!b) return;
+  try{ b.innerHTML = SSR.view === 'fix' ? gcFixHtml() : gcUseHtml(); }catch(e){ b.innerHTML = '<div class="warnbox">統計畫面出錯了，其他功能不受影響。</div>'; }
+  if(SSR.view === 'fix') gcNoPhoto();
+}
+// 從 summary 取出某個開頭的項目：[剩下的名稱, 標題, 人次]
+function gcPick(pre){
+  const out = [];
+  ((GCS && GCS.paths) || []).forEach(([p, t, n]) => { if(p.indexOf(pre) === 0 && n > 0) out.push([p.slice(pre.length), t || '', n]); });
+  return out.sort((a, b) => b[2] - a[2]);
+}
+const gcSum = l => l.reduce((s, x) => s + x[2], 0);
+const gcN = (pre) => gcSum(gcPick(pre));
+function gcBars(list, cls){
+  if(!list.length) return '<div class="empty">還沒有資料。</div>';
+  const max = Math.max(...list.map(x => x[1]));
+  return '<div class="bars">' + list.map(([lab, n, sub]) => '<div class="bar"><div class="bl"><span>' + esc(lab) + (sub ? ' <small class="hint">' + esc(sub) + '</small>' : '') + '</span><b class="num">' + n + '</b></div>'
+    + '<div class="bt"><div class="bf' + (cls ? ' ' + cls : '') + '" style="width:' + Math.max(3, Math.round(n / max * 100)) + '%"></div></div></div>').join('') + '</div>';
+}
+const gcSec2 = (t, c) => '<div class="section-title"><h2>' + t + '</h2>' + (c ? '<span class="count">' + c + '</span>' : '') + '</div>';
+const gcPct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
+// 功能代碼 → 好懂的名字（沒列到的用按鈕上的文字）
+const GC_FN = { 'ss=open': '搜尋統計', 'rec=open': '巡視紀錄', 'act=bkroute': '升空車路線', 'act=follow': '回到我的位置', 'act=unsel': '關閉電桿卡片', 'act=show-pole': '看電桿',
+  'bk=run': '升空車：開始導航', 'bk=close': '升空車：關閉', 'bk=find': '升空車：找目的地', 'nav=go': '導航', 'nav=pick': '選導航 App', 'tab=map': '分頁：地圖', 'tab=todo': '分頁：待處理',
+  'tab=trk': '分頁：軌跡', 'tab=more': '分頁：更多', 'm=mode': '量距離：換模式', 'm=clear': '量距離：清除', 'm=undo': '量距離：上一步', 'm=done': '量距離：完成', 'hh=open': '使用說明',
+  'todo': '加入待處理', 'gcrep': '回報位置不對', '#qGo': '搜尋：找', '#followBtn': '定位按鈕', '#baseBtn': '換底圖', '#measBtn': '量距離', 'copy': '複製電力座標', 'oa=go': '離線資料：下載' };
+const gcFnName = (k, t) => GC_FN[k] || (t && t !== k ? t : k.replace(/^btn=/, ''));
+function gcUseHtml(){
+  if(GCS_ERR === 'wait') return '<div class="empty">全員統計剛開始，第一次整理完（約 1 小時內）就會出現。</div>';
+  if(!GCS) return GCS_ERR ? '<div class="empty">現在讀不到統計（可能沒網路），等一下再開。</div>' : '<div class="empty">讀取中…</div>';
+  const tile = (n, t) => '<div class="stat"><b>' + n + '</b><span>' + t + '</span></div>';
+  const fn = gcPick('功能/').filter(x => x[0].indexOf('選擇/') !== 0), sk = gcPick('搜尋/方式/'), nav = gcPick('導航/App/');
+  let h = '<p class="hint" style="margin:0 0 8px">近 ' + (GCS.days || 30) + ' 天、所有使用者（不分有沒有 token）。數字是「人次」:同一支手機在同一段使用時間內按很多次只算 1 次。整理時間 ' + esc(hhmmDay(Date.parse(GCS.updated))) + '。</p>';
+  h += '<div class="stats">' + tile(GCS.visits || 0, '打開網站人次') + tile(gcSum(sk), '搜尋人次') + tile(gcSum(nav), '導航人次') + tile(gcN('升空車/算路/'), '升空車算路人次') + '</div>';
+  h += gcSec2('常用功能', '前 15 名') + gcBars(fn.slice(0, 15).map(x => [gcFnName(x[0], x[1]), x[2]]));
+  h += gcSec2('不常用功能', '有被按過、但次數最少的') + (fn.length > 5 ? gcBars(fn.slice(Math.max(5, fn.length - 10)).reverse().map(x => [gcFnName(x[0], x[1]), x[2]]), 'bad') : '<div class="empty">功能種類還太少，資料多一點再看。</div>');
+  h += gcSec2('搜尋方式') + gcBars(sk.map(x => [x[0], x[2], gcPct(x[2], gcSum(sk))]));
+  h += gcSec2('搜尋最多的區域', '前 10 名') + gcBars(gcPick('搜尋/區域/').slice(0, 10).map(x => [x[0], x[2]]));
+  const poles = gcPick('搜尋/電桿/');
+  h += gcSec2('搜尋熱點電桿', '前 15 名') + gcBars(poles.slice(0, 15).map(x => [x[0].replace('|', ''), x[2]]))
+    + (poles.length ? '<button class="btn ghost wide" type="button" data-ss="gcmap" data-v="pole">在地圖上看搜尋熱點</button>' : '');
+  h += gcSec2('導航') + gcBars(nav.map(x => [x[0], x[2]])) + '<div style="margin-top:8px"></div>' + gcBars(gcPick('導航/區域/').slice(0, 8).map(x => [x[0], x[2], '導航目的地']));
+  const bkA = gcPick('升空車/區域/'), off = gcPick('升空車/偏離/');
+  h += gcSec2('升空車路線', '最常使用的區域') + gcBars(bkA.slice(0, 8).map(x => [x[0], x[2]]));
+  h += gcSec2('沒照推薦路線走的路口', '前 10 個') + (off.length ? gcBars(off.slice(0, 10).map(x => { const [ll, dest] = x[0].split('/'); return [ll, x[2], '往 ' + (dest || '')]; }), 'mid')
+    + '<button class="btn ghost wide" type="button" data-ss="gcmap" data-v="off">在地圖上看偏離路口</button>' : '<div class="empty">還沒有資料（只記錄在網站裡用升空車導航時的偏離）。</div>');
+  const hrs = GCS.hours || [];
+  if(hrs.some(n => n > 0)) h += gcSec2('使用時段', '每小時打開網站的人次') + gcBars(hrs.map((n, i) => [String(i).padStart(2, '0') + ':00', n]).filter(x => x[1] > 0));
+  h += gcSec2('版本與版面') + gcBars(gcPick('開啟/版本/').map(x => [x[0], x[2]])) + '<div style="margin-top:8px"></div>' + gcBars(gcPick('開啟/版面/').concat(gcPick('開啟/方式/')).map(x => [x[0], x[2]]));
+  h += gcSec2('新使用者與回訪') + gcBars(gcPick('開啟/回訪/').map(x => [x[0], x[2]]));
+  h += gcSec2('離線資料下載的區域', '前 10 名') + gcBars(gcPick('離線下載/').slice(0, 10).map(x => [x[0], x[2]]));
+  return h + '<p class="hint" style="margin-top:14px">完整報表（瀏覽器、地區、每天趨勢）請按上方「完整報表」。</p>';
+}
+function gcFixHtml(){
+  if(!GCS) return gcUseHtml();
+  let h = '<p class="hint" style="margin:0 0 8px">從所有人的使用情形找出該改的地方，近 ' + (GCS.days || 30) + ' 天。</p>';
+  const fail = gcPick('找不到/');
+  h += gcSec2('找不到結果的搜尋', '前 20 個') + (fail.length ? gcBars(fail.slice(0, 20).map(x => { const i = x[0].indexOf('/'); return [i < 0 ? x[0] + '(不記內容)' : x[0].slice(i + 1), x[2], i < 0 ? '' : x[0].slice(0, i)]; }), 'bad')
+    + '<p class="hint">可能是電桿資料缺、打法不被接受，或打錯字。地址類只記次數，不記內容。</p>' : '<div class="empty">沒有找不到的搜尋。</div>');
+  const err = gcPick('錯誤/');
+  h += gcSec2('錯誤與失敗訊息', '前 15 個') + (err.length ? gcBars(err.slice(0, 15).map(x => { const i = x[0].indexOf('/'); return [x[0].slice(i + 1), x[2], x[0].slice(0, i)]; }), 'bad') : '<div class="empty">沒有錯誤紀錄。</div>');
+  h += gcSec2('熱門但還沒有照片的電桿', '優先補拍') + '<div id="gcNoPh"><div class="empty">檢查照片中…</div></div>';
+  const rep = gcPick('回報/位置不對/');
+  h += gcSec2('有人回報位置不對的電桿') + (rep.length ? gcBars(rep.slice(0, 15).map(x => [x[0].replace('|', ''), x[2]]), 'bad') + '<button class="btn ghost wide" type="button" data-ss="gcmap" data-v="rep">在地圖上看回報位置</button>' : '<div class="empty">還沒有人回報。</div>');
+  const S1 = gcN('搜尋/方式/'), F = [
+    ['搜尋後接著導航', gcN('流程/搜尋後導航'), S1], ['搜尋後接著拍照上傳', gcN('流程/搜尋後拍照'), S1],
+    ['升空車算路成功', gcN('升空車/算路/成功'), gcN('升空車/算路/')], ['升空車算出路線後開始導航', gcN('升空車/開始導航'), gcN('升空車/算路/成功')],
+    ['升空車導航到達目的地', gcN('升空車/到達'), gcN('升空車/開始導航')], ['拍照上傳成功', gcN('拍照/上傳成功'), gcN('拍照/上傳')]];
+  ['acc', 'pat', 'log'].forEach(t => F.push(['表單存檔（' + ({ acc: '事故', pat: '巡視', log: '工作日誌' }[t]) + '）', gcN('表單/存檔/' + t), gcN('表單/開啟/' + t)]));
+  h += gcSec2('流程完成率', '越低越可能是難用的地方') + gcBars(F.filter(x => x[2] > 0).map(x => [x[0], Math.min(100, Math.round(x[1] / x[2] * 100)), x[1] + ' / ' + x[2]]), 'mid').replace(/<b class="num">(\d+)<\/b>/g, '<b class="num">$1%</b>');
+  h += gcSec2('升空車算路失敗的原因') + gcBars(gcPick('升空車/算路/失敗/').map(x => [({ nodata: '附近沒有道路資料', tight: '路太窄過不去', noroute: '找不到路線', far: '距離太遠', fail: '程式出錯', noloc: '沒有定位' }[x[0]] || x[0]), x[2]]), 'bad');
+  h += gcSec2('速度', '打開網站到地圖出現') + gcBars(gcPick('速度/開啟/').map(x => { const [b, net] = x[0].split('/'); return [b, x[2], net]; }));
+  h += gcSec2('升空車算路時間') + gcBars(gcPick('升空車/算路/成功/').map(x => [x[0], x[2]]));
+  h += gcSec2('定位') + gcBars(gcPick('定位/').map(x => [x[0].replace('第一次精度/', '第一次定位精度 '), x[2]]));
+  return h;
+}
+// 熱門電桿裡，照片庫還沒有照片的（讀 Pole-photo 的照片索引）
+async function gcNoPhoto(){
+  const box = $('gcNoPh'); if(!box) return;
+  if(GC_NOPH){ box.innerHTML = GC_NOPH; return; }
+  const top = gcPick('搜尋/電桿/').slice(0, 40).map(x => { const [line, no] = x[0].split('|'); return { line, no, n: x[2] }; });
+  if(!top.length){ box.innerHTML = '<div class="empty">還沒有資料。</div>'; return; }
+  const shards = {};
+  await Promise.all(Array.from(new Set(top.map(t => shardOf(t.line)))).map(async s => {
+    try{ const r = await fetch(PH_SITE[PH_SITE_DEF] + 'i/' + s + '.json?t=' + Date.now(), { cache: 'no-store' }); shards[s] = r.ok ? await r.json() : {}; }catch(e){ shards[s] = null; }
+  }));
+  if(Object.values(shards).some(v => v === null)){ const b0 = $('gcNoPh'); if(b0) b0.innerHTML = '<div class="empty">現在讀不到照片資料（可能沒網路），等一下再開。</div>'; return; }
+  const miss = top.filter(t => { const sh = shards[shardOf(t.line)]; return sh && !((sh[t.line + t.no] || []).length); }).slice(0, 15);
+  GC_NOPH = miss.length ? gcBars(miss.map(t => [t.line + t.no, t.n])) : '<div class="empty">熱門的電桿都有照片了。</div>';
+  const b2 = $('gcNoPh'); if(b2) b2.innerHTML = GC_NOPH;
+}
+// 在地圖上畫：熱點電桿／偏離路口／回報位置（沿用搜尋熱點的藍圈）
+function gcMap(kind){
+  const pts = [];
+  const at = t => { const m = /@(-?[\d.]+),(-?[\d.]+)/.exec(t || ''); return m ? { lat: +m[1], lng: +m[2] } : null; };
+  if(kind === 'off') gcPick('升空車/偏離/').forEach(x => { const m = /^(-?[\d.]+),(-?[\d.]+)/.exec(x[0]); if(m) for(let i = 0; i < Math.min(x[2], 20); i++) pts.push({ lat: +m[1], lng: +m[2] }); });
+  else gcPick(kind === 'rep' ? '回報/位置不對/' : '搜尋/電桿/').forEach(x => { const p = at(x[1]); if(p) for(let i = 0; i < Math.min(x[2], 20); i++) pts.push(p); });
+  SSHEAT = pts.filter(inRegion);
+  if(!SSHEAT.length){ toast('這些位置都不在' + REGION.name + '範圍內'); return; }
+  ssHeatOn = true; ssClose(); setFollow(false); LMap.fit(SSHEAT); LMap.req();
+  $('mapWrap').scrollIntoView({ block: 'start', behavior: 'smooth' });
+  toast('地圖上藍圈是' + ({ pole: '搜尋熱點', off: '升空車偏離路口', rep: '回報位置不對的電桿' }[kind]) + '(所有人),點上方「✕ 關閉搜尋熱點」可關閉', 4500);
+}
 // ---------- 搜尋統計(v10.35):每次找到結果就上傳一筆紀錄到 Pole-photo 的 r/search/<年-月>.json,統計畫面讀回來算 ----------
 // 一筆紀錄:{ id, t 時間毫秒, u 這支手機的代碼, by 名字（沿用 lm:me）, k 種類 pole/code/road, q 打的字, l 顯示名稱, ln 線路, no 桿號, la/lo 位置, c 縣市 }
 // 沒網路或沒貼 token 時先存在這支手機(lm:ssq),之後補傳；上傳失敗不影響搜尋本身。只記錄「找得到結果」的搜尋。
@@ -4293,7 +4590,7 @@ function ssDays(A, days){   // 最近 days 天，每天的次數（含 0）
 }
 // </ss-pure>
 // ---- 畫面 ----
-const SSR = { scope: 'all', range: 3, rank: 'line', mon: '', open: {}, more: 50, rows: null, err: false };
+const SSR = { view: 'use', scope: 'all', range: 3, rank: 'line', mon: '', open: {}, more: 50, rows: null, err: false };
 function ssBars(list, key){
   if(!list.length) return '<div class="empty">還沒有資料。</div>';
   const max = list[0].n;
@@ -4384,6 +4681,7 @@ function ssBody(){
 }
 function ssShell(inner, withTabs){
   return '<div class="sheet"><div class="lh"><b><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M18 17V9M13 17V5M8 17v-3"/></svg>搜尋統計</b><span class="hint"></span><button class="btn sm" type="button" data-ss="close">關閉</button></div>'
+    + '<div class="seg-tabs" role="tablist">' + [['use', '使用情形'], ['fix', '待改善'], ['old', '搜尋紀錄']].map(([v, n]) => '<button role="tab" type="button" data-ss="view" data-v="' + v + '" aria-selected="' + (SSR.view === v) + '">' + n + '</button>').join('') + '</div>'
     + (withTabs ? '<div class="seg-tabs" role="tablist"><button role="tab" type="button" data-ss="scope" data-v="all" aria-selected="' + (SSR.scope === 'all') + '">全員</button><button role="tab" type="button" data-ss="scope" data-v="me" aria-selected="' + (SSR.scope === 'me') + '">我個人</button></div>'
       + '<div class="rc-filt"><select data-ssf="range" aria-label="統計範圍">' + [[1, '本月'], [3, '近 3 個月'], [12, '近 12 個月']].map(([v, n]) => '<option value="' + v + '"' + (SSR.range === v ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></div>' : '')
     + '<div class="lbody">' + ssGcHtml() + inner + '</div></div>';
@@ -4399,7 +4697,8 @@ function ssPaint(){
 }
 async function ssRender(reload){
   const el = $('ssSheet'); if(!el || el.hidden) return;
-  if(!ghTok()){ el.innerHTML = ssShell('<div class="card"><p style="margin:0 0 8px;font-size:15px;line-height:1.6">搜尋統計是給<b>管理的同事</b>看大家常查哪些桿與路段。</p>'
+  if(SSR.view !== 'old'){ el.innerHTML = ssShell('<div class="gc-sum"></div>', false); ssGcFill(); gcSumPaint(); gcSumLoad(reload); return; }
+  if(!ghTok()){ el.innerHTML = ssShell('<div class="card"><p style="margin:0 0 8px;font-size:15px;line-height:1.6">「搜尋紀錄」是有 token 的同事上傳的詳細搜尋紀錄。所有人的統計請看「使用情形」「待改善」。</p>'
     + '<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:var(--muted)">一般使用不需要開這裡，你的搜尋一樣會匿名計入統計。</p>'
     + '<details><summary style="font-size:14px;color:var(--muted);cursor:pointer">我是管理的同事，要輸入 token</summary><div class="rc-tok" style="margin-top:10px">' + tokFormHtml('ss') + '</div></details></div>', false); ssGcFill(); return; }
   if(reload || SSR.rows === null){
@@ -4711,15 +5010,17 @@ async function bkPlan(dest){
     if(!me){
       BK.busyMsg = '正在定位…'; bkCard(); startGps();
       for(let i = 0; i < 30 && !me; i++) await bkPause(500);
-      if(!me){ BK.st = 'err'; BK.err = 'noloc'; bkRender(); return; }
+      if(!me){ BK.st = 'err'; BK.err = 'noloc'; gcEv('升空車/算路/失敗/noloc'); bkRender(); return; }
       BK.busyMsg = '正在規劃路線…'; bkCard();
     }
+    gcEv('升空車/區域/' + gcArea(dest)); const gcT0 = performance.now();
     const res = await bkRoute(me, dest);
     if(BK.st === 'idle') return;
-    if(res.err){ BK.st = 'err'; BK.err = ['nodata', 'tight'].includes(res.err) ? res.err : 'noroute'; bkRender(); return; }
+    if(res.err){ BK.st = 'err'; BK.err = ['nodata', 'tight'].includes(res.err) ? res.err : 'noroute'; gcEv('升空車/算路/失敗/' + BK.err); bkRender(); return; }
+    gcEv('升空車/算路/成功/' + gcSec((performance.now() - gcT0) / 1000));
     BK.res = res; bkFlat(res); BK.prog = 0; BK.st = 'plan'; bkRender();
     bkFit();
-  }catch(e){ BK.st = 'err'; BK.err = e && e.message === 'far' ? 'far' : 'fail'; bkRender(); }
+  }catch(e){ BK.st = 'err'; BK.err = e && e.message === 'far' ? 'far' : 'fail'; gcEv('升空車/算路/失敗/' + BK.err); bkRender(); }
   finally{ BK.busy = false; }
 }
 function bkFit(){
@@ -4737,7 +5038,7 @@ function bkFit(){
 function bkRun(){
   if(BK.st !== 'plan') return;
   rotPerm();   // iPhone 要在點按當下詢問方向感應器
-  BK.st = 'run'; BK.find = false; BK.prog = 0; bkTick(true); bkRender();
+  BK.st = 'run'; BK.find = false; BK.prog = 0; gcEv('升空車/開始導航'); bkTick(true); bkRender();
   setFollow(true); LMap.mpp = Math.min(LMap.mpp, 4); LMap.req();
 }
 // 目前位置 → 路線上走到哪（只看目前進度前後的路段，避免路線繞回來時跳掉）
@@ -4760,11 +5061,12 @@ function bkTick(first){
   if(!best) return;
   BK.prog = Math.max(first ? 0 : BK.prog - 30, best.at); BK.off = best.d;
   const G = BK.res.good;
-  if(G.L - BK.prog < 35 && TPC && Math.hypot(P[0] - BK.res.B[0], P[1] - BK.res.B[1]) < 60){ toast('到了:' + BK.dest.name, 4000); bkClose(); return; }
+  if(G.L - BK.prog < 35 && TPC && Math.hypot(P[0] - BK.res.B[0], P[1] - BK.res.B[1]) < 60){ gcEv('升空車/到達'); toast('到了:' + BK.dest.name, 4000); bkClose(); return; }
   // v10.67 偏離路線自動重算：連續幾次定位、約 6 秒都離路線太遠才重算（避免 GPS 跳一下就重算）,失敗 20 秒後再試
   const offTh = Math.max(45, Math.min(120, (me.acc || 0) * 1.5));
   if(best.d > offTh && (me.acc || 0) < 80){ BK.offN = (BK.offN || 0) + 1; BK.offAt = BK.offAt || Date.now(); } else { BK.offN = 0; BK.offAt = 0; }
   if(BK.offN >= 3 && Date.now() - BK.offAt >= 6000 && !BK.rerouting && Date.now() >= (BK.nextTry || 0)){
+    gcOff();   // v10.86 記下偏離的路口
     BK.rerouting = true; BK.nextTry = Date.now() + 20000; toast('偏離路線，重新規劃中…', 3000);
     bkRoute(me, BK.dest).then(res => {
       if(BK.st !== 'run') return;
@@ -4834,6 +5136,8 @@ async function ssClick(e){
   try{
     if(a === 'close') ssClose();
     else if(a === 'savetok'){ if(await saveTokFrom($('ghTokIn'))) ssRender(true); }
+    else if(a === 'view'){ SSR.view = b.dataset.v; ssRender(false); }
+    else if(a === 'gcmap') gcMap(b.dataset.v);
     else if(a === 'scope'){ SSR.scope = b.dataset.v; SSR.more = 50; ssPaint(); }
     else if(a === 'rank'){ SSR.rank = b.dataset.v; ssPaint(); }
     else if(a === 'row'){ const k = b.dataset.k; SSR.open[k] = !SSR.open[k]; ssPaint(); }
@@ -4865,6 +5169,7 @@ function saveHist(){ try{ localStorage.setItem(HIST_KEY, JSON.stringify(HIST)); 
 function addHist(e){
   e.t = Date.now();
   ssLog(e);   // v10.35:同時記一筆到搜尋統計（出錯不影響搜尋）
+  gcSearch(e);   // v10.86 全員統計
   HIST = [e].concat(HIST.filter(h => h.label !== e.label)).slice(0, HIST_MAX);
   saveHist(); LMap.req();
 }
@@ -5638,7 +5943,7 @@ window.__lm = { LMap, S, get me(){ return me; }, get rec(){ return rec; }, get t
 })();
 </script>
 <script>/* v10.80 主程式跑完、地圖畫出第一個畫面後，開啟畫面淡出 */
-requestAnimationFrame(() => requestAnimationFrame(() => { const s = document.getElementById('splash'); if(!s) return; s.classList.add('out'); setTimeout(() => s.remove(), 400); }));
+requestAnimationFrame(() => requestAnimationFrame(() => { if(window.__gcBoot) window.__gcBoot(); const s = document.getElementById('splash'); if(!s) return; s.classList.add('out'); setTimeout(() => s.remove(), 400); }));
 </script>
 <style>/* v10.83 使用說明 */
 html.fm .searchbar{grid-template-columns:auto auto auto minmax(0,1fr);}
@@ -5792,8 +6097,8 @@ const H = [
     { id: 'links', t: '停復電查詢、路燈查詢', d: '連到外部網站',
       s: ['☰ 更多頁裡按 [1]「台電停復電查詢（天然災害）」', '或按 [2]「路燈查詢」', '會另開一個網頁，看完切回來就好'],
       img: ['links'] },
-    { id: 'ss', t: '搜尋統計', d: '管理的同事用，一般不用開',
-      s: ['☰ → 「搜尋統計」', '看大家最常查哪些桿和路段；一般使用不需要開，你的搜尋一樣會匿名計入'],
+    { id: 'ss', t: '搜尋統計', d: '看大家怎麼用這個網站（匿名）',
+      s: ['☰ → 「搜尋統計」', '「使用情形」「待改善」是所有人的匿名統計，約每小時更新', '網站會匿名統計大家用了哪些功能、搜尋了哪些桿、升空車在哪個路口沒照路線走，只記功能和地點，不記是誰、不記行車軌跡'],
       img: ['ss'] }
   ]}
 ];

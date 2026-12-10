@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""把 GoatCounter 近 30 天的數字整理成 stats/summary.json(定位地圖統計畫面「使用情形」「待改善」讀這個檔)。
+
+需要環境變數 GOATCOUNTER_KEY(GoatCounter 的 API 金鑰，只要「讀取統計」權限)。
+GoatCounter 的數字是「人次」:同一支手機在同一段使用時間內重複同一個動作只算 1 次。
+只存整理後的總數，不存任何一筆原始紀錄。
+"""
+import datetime, json, os, sys, time, urllib.parse, urllib.request
+
+API = 'https://line-map.goatcounter.com/api/v0'
+DAYS = 30
+TZ = datetime.timezone(datetime.timedelta(hours=8))   # GoatCounter 帳號設定是 Asia/Taipei
+
+
+def get(path, params):
+    key = os.environ.get('GOATCOUNTER_KEY', '').strip()
+    url = API + path + '?' + urllib.parse.urlencode(params, doseq=True)
+    for i in range(5):
+        req = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                time.sleep(0.3)   # API 每秒最多 4 次
+                return json.load(r)
+        except urllib.error.HTTPError as e:
+            if e.code == 429:
+                time.sleep(2 + i * 2)
+                continue
+            sys.exit(f'GoatCounter API 錯誤 {e.code}:{e.read()[:300]!r}')
+    sys.exit('GoatCounter API 一直太忙，下次再試')
+
+
+def main(out):
+    if not os.environ.get('GOATCOUNTER_KEY', '').strip():
+        print('還沒設定 GOATCOUNTER_KEY(repo 的 Settings → Secrets and variables → Actions),這次先跳過')
+        return
+    now = datetime.datetime.now(TZ).replace(minute=0, second=0, microsecond=0) + datetime.timedelta(hours=1)
+    start = (now - datetime.timedelta(days=DAYS)).replace(hour=0)
+    base = {'start': start.isoformat(), 'end': now.isoformat(), 'limit': 100}
+    paths, hours, visits, seen = [], [0] * 24, 0, []
+    while True:
+        j = get('/stats/hits', dict(base, exclude_paths=seen) if seen else base)
+        for h in j.get('hits', []):
+            seen.append(str(h['path_id']))
+            n = int(h.get('count') or 0)
+            if h.get('event'):
+                paths.append([h['path'], h.get('title') or '', n])
+            else:
+                visits += n
+                for st in h.get('stats') or []:
+                    for i, v in enumerate((st.get('hourly') or [])[:24]):
+                        hours[i] += int(v or 0)
+        if not j.get('more') or not j.get('hits'):
+            break
+    paths.sort(key=lambda x: (-x[2], x[0]))
+    data = {'v': 1, 'updated': datetime.datetime.now(TZ).isoformat(timespec='seconds'), 'days': DAYS,
+            'visits': visits, 'hours': hours, 'paths': paths}
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    old = None
+    try:
+        old = json.load(open(out, encoding='utf-8'))
+    except Exception:
+        pass
+    if old and {k: v for k, v in old.items() if k != 'updated'} == {k: v for k, v in data.items() if k != 'updated'}:
+        print('數字沒有變，不更新')
+        return
+    json.dump(data, open(out, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    print(f'{len(paths)} 個事件名稱，打開網站 {visits} 人次')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else 'stats/summary.json')
