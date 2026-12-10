@@ -1,8 +1,8 @@
-// 正式版離線快取(v10.75;v10.76 加上依指紋更新)
+// 正式版離線快取(v10.75;v10.76 加上依指紋更新;v10.79 訊號差 3 秒就先用存的、底圖改用 cors 抓)
 // 網頁:先用網路,沒網路用上次存的。電桿 d/、街道 roads/、照片 p/ t/:先用存的,背景再更新。
 // 索引、文字備註、巡視紀錄:先用網路,沒網路用存的。電子地圖/空照圖:最多存 400 張,超過就刪最舊的。
 // 測試版 beta/ 有自己的 sw.js,這裡不處理。GitHub 上傳(api.github.com)和 version.json 一律走網路。
-const V = 'lm-v1', TILES = 'lm-tiles-v1', TILE_MAX = 400;
+const V = 'lm-v1', TILES = 'lm-tiles-v2', TILE_MAX = 400, WAIT = 3000;   // v10.79:底圖換新快取名稱,舊的(每張被算 12.7MB)自動刪掉
 const BASE = new URL(self.registration.scope).pathname;   // 例如 /line-map/
 let tilePuts = 0, OFF = false;
 
@@ -31,6 +31,8 @@ async function storeVerified(k, key, u, hv, res){
   await k.put(key, new Response(buf, { headers: { 'Content-Type': 'application/json' } }));
   for(const q of await k.keys(u.origin + u.pathname, { ignoreSearch: true })) if(q.url !== key) await k.delete(q);
 }
+// v10.79:網路 3 秒沒回應就回 null(呼叫的人改用手機存的),網路那邊繼續跑、跑完照樣存起來
+const within = p => Promise.race([p, new Promise(res => setTimeout(() => res(null), WAIT))]);
 async function trimTiles(){
   const k = await caches.open(TILES), keys = await k.keys();
   for(let i = 0; i < keys.length - TILE_MAX; i++) await k.delete(keys[i]);
@@ -46,10 +48,14 @@ self.addEventListener('fetch', e => {
 
   if(req.mode === 'navigate'){
     if(!same || !u.pathname.startsWith(BASE)) return;
-    e.respondWith(fetch(req).then(r => {
-      if(r.ok){ const c = r.clone(); e.waitUntil(caches.open(V).then(k => k.put(req, c))); }
+    // v10.79:先問網路;3 秒沒回應或沒網路就先用上次存的,新版在背景存好、下次打開就是新版
+    const net = fetch(req).then(r => {
+      if(r.ok){ const c = r.clone(); return caches.open(V).then(k => k.put(req, c)).catch(() => {}).then(() => r); }
       return r;
-    }).catch(() => caches.open(V).then(k => k.match(req).then(r => r || k.match(req, { ignoreSearch: true }))).then(r => r || Response.error())));
+    });
+    e.waitUntil(net.catch(() => {}));
+    const old = () => caches.open(V).then(k => k.match(req).then(r => r || k.match(req, { ignoreSearch: true })));
+    e.respondWith(within(net).then(r => r || old().then(o => o || net)).catch(() => old().then(o => o || Response.error())));
     return;
   }
 
@@ -57,10 +63,11 @@ self.addEventListener('fetch', e => {
     e.respondWith(caches.open(TILES).then(async k => {
       const hit = await k.match(req);
       if(hit) return hit;
-      const r = await fetch(req);
-      if(r.ok || r.type === 'opaque'){
-        e.waitUntil(k.put(req, r.clone()).then(() => { if(++tilePuts % 20 === 0) return trimTiles(); }).catch(() => trimTiles()));
-      }
+      // v10.79:用 cors 抓(國土測繪中心有開放),存起來照實際大小算;cors 失敗才用原本的方式,而且不存
+      let r = null;
+      try{ r = await fetch(req.url, { mode: 'cors', credentials: 'omit' }); }catch(err){}
+      if(!r || !r.ok) return fetch(req);
+      e.waitUntil(k.put(req, r.clone()).then(() => { if(++tilePuts % 20 === 0) return trimTiles(); }).catch(() => trimTiles()));
       return r;
     }));
     return;
@@ -92,6 +99,7 @@ self.addEventListener('fetch', e => {
     const hit = await k.match(key);
     const net = fetch(req).then(r => { if(r.ok){ const c = r.clone(); e.waitUntil(k.put(key, c)); } return r; });
     if(hit && !fresh){ e.waitUntil(net.catch(() => {})); return hit; }
-    return net.catch(() => hit || Response.error());
+    if(hit){ e.waitUntil(net.catch(() => {})); return within(net).then(r => r || hit).catch(() => hit); }   // v10.79:會變動的也是 3 秒沒回就先用存的
+    return net.catch(() => Response.error());
   }));
 });
