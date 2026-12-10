@@ -9,7 +9,8 @@ import datetime, json, os, sys, time, urllib.parse, urllib.request
 
 API = 'https://line-map.goatcounter.com/api/v0'
 DAYS = 30
-TZ = datetime.timezone(datetime.timedelta(hours=8))   # GoatCounter 帳號設定是 Asia/Taipei
+TZ = datetime.timezone(datetime.timedelta(hours=8))   # 只用在 updated 時間；API 回傳的每小時數字已依帳號時區（Asia/Taipei）排好
+# 查詢的 start/end 要用 UTC(結尾 Z),帶 +08:00 的寫法 API 會回 404
 
 
 def get(path, params):
