@@ -75,7 +75,7 @@ self.addEventListener('fetch', e => {
 
   if(!same) return;
   const ph = /\/pole-photo\/([ptinr])\//i.exec(u.pathname);
-  const isData = u.pathname.startsWith(BASE + 'd/') || u.pathname.startsWith(BASE + 'roads/');
+  const isData = u.pathname.startsWith(BASE + 'd/') || u.pathname.startsWith(BASE + 'roads/') || u.pathname.startsWith(BASE + 'help/');   // v10.83:使用說明的圖片，看過一次就存在手機
   if(!isData && !ph) return;
   const hv = isData && u.searchParams.get('h');
   if(hv){   // v10.76:有指紋(?h=)的資料檔:指紋一樣就一直用存的;內容核對過指紋才存;存新的就刪掉同一個檔的舊版

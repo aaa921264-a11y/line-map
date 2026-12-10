@@ -888,6 +888,7 @@ html.mfs .north-btn{top:calc(env(safe-area-inset-top,0px) + 112px);}
     <div class="scope-bar">
       <button class="btn ghost" type="button" id="scopeBtn" aria-label="選擇搜尋的縣市">縣市 全部 ▾</button>
       <button class="btn ghost" type="button" id="layerBtn" aria-label="選擇線路圖層">線路</button>
+      <button class="btn ghost" type="button" id="helpBtn" aria-label="使用說明"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.5-2.7 4"/><path d="M12 17.3h.01"/></svg>使用說明</button>
     </div>
     <div class="sb-wrap">
       <div class="sb-row">
@@ -967,7 +968,8 @@ html.mfs .north-btn{top:calc(env(safe-area-inset-top,0px) + 112px);}
 (function(){
 'use strict';
 const HAS_ROADS = false;
-const SITE_BUILD = "20261210-133000";
+const SITE_BUILD = "20261210-130954";
+// v10.83 搜尋列「線路」旁新增「使用說明」:彈窗，依功能分類，步驟＋紅框截圖（圖片在 help/）
 // v10.82 圖號格線與座標字母（像 DD）預設關閉，右側「格線」鈕手動開關
 let gridOn = false; try{ gridOn = localStorage.getItem('lm:gridOn') === '1'; }catch(e){}
 const MAP_REGION = { name: '台灣', s: 21.85, n: 26.45, w: 118.15, e: 122.05 };
@@ -5608,6 +5610,202 @@ window.__lm = { LMap, S, get me(){ return me; }, get rec(){ return rec; }, get t
 </script>
 <script>/* v10.80 主程式跑完、地圖畫出第一個畫面後，開啟畫面淡出 */
 requestAnimationFrame(() => requestAnimationFrame(() => { const s = document.getElementById('splash'); if(!s) return; s.classList.add('out'); setTimeout(() => s.remove(), 400); }));
+</script>
+<style>/* v10.83 使用說明 */
+html.fm .searchbar{grid-template-columns:auto auto auto minmax(0,1fr);}
+html.fm .tabbar{grid-column:4;}
+#helpBtn{gap:4px;}
+#helpBtn svg{width:17px; height:17px; flex:none;}
+@media (max-width:389.98px){html.fm #helpBtn svg{display:none;}}
+.modal.layers.help .sheet{gap:8px;}
+.help .hx-x{min-width:44px; min-height:44px; border-radius:22px; font-size:20px; line-height:1; padding:0;}
+.help .hx-intro{margin:0; font-size:14px; color:var(--muted);}
+.help .hx-toc{display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 2px;}
+.help .hx-toc button{border:1px solid var(--line); background:var(--surface-2); color:var(--fg); border-radius:16px; min-height:34px; padding:0 12px; font:inherit; font-size:14px; cursor:pointer;}
+.help .hx-cat{margin:18px 0 6px; font-size:15px; font-weight:700; color:var(--accent-text); scroll-margin-top:6px;}
+.help details.hx-it{border:1px solid var(--line); border-radius:12px; margin:0 0 8px; background:var(--surface);}
+.help details.hx-it[open]{box-shadow:0 1px 6px rgba(0,0,0,.08);}
+.help details.hx-it > summary{list-style:none; cursor:pointer; padding:11px 40px 11px 14px; position:relative; min-height:44px;}
+.help details.hx-it > summary::-webkit-details-marker{display:none;}
+.help details.hx-it > summary::after{content:""; position:absolute; right:16px; top:50%; width:8px; height:8px; border-right:2px solid var(--muted); border-bottom:2px solid var(--muted); transform:translateY(-70%) rotate(45deg); transition:transform .15s;}
+.help details.hx-it[open] > summary::after{transform:translateY(-30%) rotate(-135deg);}
+.help .hx-t{display:block; font-weight:700; font-size:16px;}
+.help .hx-d{display:block; font-size:14px; color:var(--muted); margin-top:2px;}
+.help .hx-b{padding:0 14px 14px;}
+.help .hx-b ol{margin:4px 0 10px; padding-left:22px;}
+.help .hx-b li{margin:4px 0; line-height:1.6;}
+.help .hx-b .n{display:inline-block; min-width:20px; height:20px; border-radius:10px; background:#e01e1e; color:#fff; font-size:12px; font-weight:700; line-height:20px; text-align:center; margin:0 3px; vertical-align:1px;}
+.help .hx-b figure{margin:10px 0 0;}
+.help .hx-b img{display:block; width:100%; max-width:390px; height:auto; margin:0 auto; border:1px solid var(--line); border-radius:10px; background:var(--surface-2);}
+.help .hx-b figcaption{font-size:13px; color:var(--muted); text-align:center; margin-top:4px;}
+.help .hx-tip{margin:8px 0 0; padding:8px 10px; border-radius:8px; background:var(--accent-wash); font-size:14px; line-height:1.6;}
+.help .hx-none{text-align:center; color:var(--muted); padding:20px 0;}
+.help .hx-foot{font-size:13px; color:var(--muted); text-align:center; margin:16px 0 8px;}
+</style>
+<script>/* v10.83 使用說明：搜尋列「線路」旁的按鈕，按下開彈窗；圖片放 help/，看過一次就存在手機（sw.js） */
+(function(){
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 步驟裡的 [1]、[2]… 會變成紅色圓圈數字，對應圖上的紅框編號
+const fmt = s => esc(s).replace(/\[(\d)\]/g, '<span class="n">$1</span>');
+const DIM = {"layout":[600,1298],"gps":[600,1298],"follow":[420,600],"search":[600,1298],"coord":[600,708],"road":[600,1298],"addr":[600,400],"scope":[600,1298],"hist":[600,1298],"recent":[600,1298],"card":[600,1298],"navpick":[600,1298],"todo":[600,1298],"photo":[600,1298],"layers":[600,1298],"layers2":[600,1298],"base":[420,600],"full":[600,1298],"grid":[600,1298],"meas":[600,1298],"bk":[600,1298],"bkrun":[600,1298],"more":[600,1298],"rec":[600,1298],"recform":[600,1298],"trk":[600,1298],"off":[600,1298],"links":[600,1298],"ss":[600,1298]};   // 圖片寬高，先留好位置，展開時畫面不會跳
+const H = [
+  { c: '開始使用', items: [
+    { id: 'layout', t: '畫面介紹', d: '第一次打開先認識每個地方',
+      s: ['[1] 縣市：選擇要在哪個縣市搜尋', '[2] 線路：開關地圖上要顯示的線路，數字是目前開了幾條', '[3] 使用說明：就是這份說明', '[4] 更多（☰）：待處理、巡視紀錄、軌跡、離線資料等功能都在這裡', '[5] 搜尋框：輸入桿號、圖號座標、路名或地址', '[6] 右側按鈕：定位、底圖、量距、最近、全螢幕、格線'],
+      img: ['layout'], tip: '地圖用一根手指拖曳移動，兩根手指拉開或捏合放大縮小；點一下電桿就會出現電桿卡片。' },
+    { id: 'gps', t: '開啟定位', d: '讓地圖顯示你的位置',
+      s: ['打開網站會跳出「開啟定位」視窗，按 [1]「開啟定位」', '手機會問「是否允許取用位置」，請選「允許」', '地圖出現藍點，並自動打開離你 500 公尺內的所有線路'],
+      img: ['gps'], tip: '視窗關掉了想再開：按右邊的「未定位」鈕。手機一直沒跳出詢問，請到手機設定把瀏覽器的「定位服務」打開。' },
+    { id: 'follow', t: '回到我的位置', d: '拖走地圖後，一鍵回到自己身上',
+      s: ['用手拖動地圖後，地圖就不會再跟著你移動', '按右邊 [1]「定位」鈕，地圖回到你的藍點，之後會跟著你走'],
+      img: ['follow'] }
+  ]},
+  { c: '找電桿', items: [
+    { id: 'search', t: '用桿號找', d: '最常用：輸入線路簡稱加桿號',
+      s: ['點 [1] 搜尋框，輸入線路簡稱和桿號，例如「民安9-2」、「民一43」（# 可以不打）', '按 [2]「找」或鍵盤上的「搜尋」', '[3] 會寫出找到的桿和圖號座標，地圖跳過去並標出位置，下方出現電桿卡片'],
+      img: ['search'], tip: '符合的桿不只一支時，會列出來讓你點選。' },
+    { id: 'coord', t: '用圖號座標找', d: '照桿牌上的電力座標找',
+      s: ['在 [1] 搜尋框輸入桿牌上的電力座標，例如「B3631GC06」', '按「找」，[2] 會寫出是哪一支桿，地圖跳過去'],
+      img: ['coord'] },
+    { id: 'road', t: '用路名找', d: '找整條路在哪裡',
+      s: ['在 [1] 搜尋框輸入路名，例如「縣府路」', '按「找」，地圖把整條路用紫色畫出來，[2] 寫出共幾段'],
+      img: ['road'] },
+    { id: 'addr', t: '用地址找', d: '只知道地址時用',
+      s: ['在 [1] 搜尋框輸入地址，例如「桃園市桃園區縣府路1號」', '按 [2]「找」，地圖跳到那個位置，並自動打開附近的線路', '找到好幾個地點時，會列出來讓你點選'],
+      img: ['addr'], tip: '地址搜尋要有網路。位置如果是推估的，畫面會註明「可能差幾十公尺」。' },
+    { id: 'scope', t: '只找某個縣市', d: '避免查到別縣市同名的線',
+      s: ['按搜尋框左上的縣市鈕（例如「桃園市 ▾」）', '點要找的縣市；要全台一起找就點「全部縣市」', '之後搜尋、線路建議和線路清單只會出現這個縣市'],
+      img: ['scope'], tip: '已經開在地圖上的線路不會被關掉。' },
+    { id: 'hist', t: '最近搜尋紀錄', d: '查過的桿再查一次',
+      s: ['點一下空白的搜尋框，下面會出現 [1] 最近搜尋', '點其中一筆就再查一次；右邊 ✕ 刪掉一筆，「清除全部」全部刪除', '可以勾選「地圖顯示最近搜尋的桿」，並選要顯示幾支'],
+      img: ['hist'], tip: '紀錄只存在這支手機。' },
+    { id: 'recent', t: '地圖上的最近搜尋標記', d: '地圖上的橘色數字標記',
+      s: ['查過的桿在地圖上會有橘色數字標記，1 是最近查的', '按右邊 [1]「最近」可以顯示或隱藏這些標記'],
+      img: ['recent'] }
+  ]},
+  { c: '電桿卡片', items: [
+    { id: 'card', t: '看電桿資料', d: '點電桿後下方出現的卡片',
+      s: ['點地圖上的電桿，或搜尋找到電桿後，下方會出現電桿卡片', '[1] 桿號、種類、離你多遠、在你的哪個方向', '[2] 電力座標牌：點一下可以複製座標', '[3] 導航、[4] 街景（Google 街景）、[5] 待處理、[6] 升空車路線', '把卡片往上拉可以看照片、備註和這支桿近期的巡視紀錄；按 ✕ 關閉卡片'],
+      img: ['card'], tip: '卡片出現黃色「⚠ 這支桿的資料可能有誤」時，代表台電資料的線名可能寫錯，請以現場桿牌為準。' },
+    { id: 'nav', t: '導航到電桿', d: '用 Google 地圖或 Apple 地圖開過去',
+      s: ['在電桿卡片按「導航」', '第一次會問要用哪個 App：選 [1] Google 地圖 或 [2] Apple 地圖', '之後按「導航」就直接打開選好的 App；想換 App 按「導航」旁邊的「▾」'],
+      img: ['navpick'] },
+    { id: 'todo', t: '今日待處理桿', d: '把今天要去的桿先標起來',
+      s: ['在電桿卡片按「待處理」標記（再按一次取消）', '按右上 ☰ 打開更多頁，按 [1]「待處理」', '[2] 清單依離你的距離排序：點一下飛到那支桿，✕ 取消標記，「全部清空」一次清掉'],
+      img: ['todo'], tip: '待處理只存在這支手機，組員看不到。' },
+    { id: 'photo', t: '拍照與文字備註', d: '幫電桿留照片和說明，全組共用',
+      s: ['在電桿卡片往上拉，按 [1]「拍照/選照片」，可以直接拍或從相簿選（可多張）', '照片會自動壓縮，按「上傳」存到共用資料夾', '按 [2]「新增文字」寫備註，例如現場狀況、注意事項，按「儲存」', '點縮圖可以看大圖'],
+      img: ['photo'], tip: '第一次上傳要貼上 GitHub token（向管理的同事拿，只存在這支手機）。沒訊號時會先存在手機，有訊號自動上傳。' }
+  ]},
+  { c: '線路圖層', items: [
+    { id: 'layers', t: '開關線路', d: '選擇地圖上要顯示哪些線',
+      s: ['按搜尋框上方的「線路」', '[1] 勾選「自動開啟離我 500 公尺內的所有線路」，走到哪就自動開到哪', '[2] 輸入線名找線路，勾選要開的線（取消勾選就關掉）', '[4]「已開啟」列出目前開著的線', '選好按 [3]「完成」'],
+      img: ['layers'], tip: '同時開 15 條以上，地圖會比較慢。' },
+    { id: 'layers2', t: '整區開啟、全部關閉', d: '一次開一整個行政區',
+      s: ['在線路視窗往下捲到「全部線路」', '點縣市展開，按行政區旁的 [1]「整區開啟」（再按一次整區關閉）', '按 [2]「全部關閉」可以一次關掉所有線路'],
+      img: ['layers2'] }
+  ]},
+  { c: '地圖操作', items: [
+    { id: 'base', t: '換底圖', d: '電子地圖、空照圖或不顯示',
+      s: ['按右邊 [1]「底圖」', '每按一次輪流切換：電子地圖 → 空照圖 → 不顯示底圖，畫面下方會提示目前是哪一種'],
+      img: ['base'], tip: '預設不顯示底圖，地圖最快。底圖要有網路，看過的區域會存在手機。' },
+    { id: 'full', t: '全螢幕', d: '把搜尋列和下方面板藏起來',
+      s: ['按右邊「全螢幕」，地圖佔滿整個畫面，右邊多出放大（＋）縮小（－）鈕', '按上方 [1]「✕ 離開全螢幕」回到原本畫面'],
+      img: ['full'] },
+    { id: 'grid', t: '圖號格線', d: '在地圖上顯示圖號格線和座標字母',
+      s: ['按右邊 [1]「格線」，地圖出現圖號格線和座標字母（例如 GC、HD）', '再按一次就關掉'],
+      img: ['grid'], tip: '格線預設是關的，開過之後這支手機會記住。' }
+  ]},
+  { c: '量距離', items: [
+    { id: 'meas', t: '量兩支桿的距離', d: '點 2～3 支電桿算距離',
+      s: ['按右邊 [1]「量距」', '在地圖上點第一支電桿，再點第二支（最多三支）', '[2] 上方會寫出兩點的直線距離，點電桿時還會寫出沿著線路的距離', '「退一步」取消上一個點、「清除」重來、「改自由點」可以點地圖上任何位置，量完按「完成」'],
+      img: ['meas'], tip: '要量的電桿所在的線路要先開著，才點得到。' }
+  ]},
+  { c: '升空車路線', items: [
+    { id: 'bk', t: '升空車路線（避開窄路）', d: '大路優先，太窄的路特別標出來',
+      s: ['在電桿卡片按「升空車路線（避開窄路）」（還沒定位會先開啟定位）', '地圖畫出路線：大條路優先，非走不可的窄路會特別標示', '按 [1]「開始跟著走」進入導航畫面，地圖會跟著你的方向轉', '走錯路會自動重新算路線'],
+      img: ['bk'] },
+    { id: 'bkrun', t: '導航中的操作', d: '改目的地、結束導航',
+      s: ['按 [1] 🔍 可以搜尋別的桿，會先問你要不要改導航到那裡', '按 [2] ✕ 結束導航', '地圖轉了方向想回正北，按地圖左上角的指北鈕'],
+      img: ['bkrun'], tip: '導航中量距和熱點會先暫停，結束導航後恢復。' }
+  ]},
+  { c: '更多（☰）', items: [
+    { id: 'more', t: '打開更多頁', d: '常用工具都收在這裡',
+      s: ['按搜尋框右上的 [1] ☰', '[2] 上排是待處理、巡視紀錄、軌跡；下面有停復電查詢、路燈查詢、搜尋統計、離線資料', '再按一次 ☰ 回到地圖'],
+      img: ['more'], tip: '☰ 上面的紅色數字是待處理桿的數量。' },
+    { id: 'rec', t: '巡視紀錄', d: '記事故、巡修、工作日誌',
+      s: ['☰ → 「巡視紀錄」', '[1] 上方分頁選事故、巡修、工作日誌或統計', '按 [2]「新增事故」（巡修、工作日誌分頁也有新增鈕）', '[3]「拍照辨識事故單」：拍事故單，自動幫你填好表單', '下方清單可以搜尋、看位置、編輯、刪除'],
+      img: ['rec'], tip: '第一次儲存要貼上 GitHub token（向管理的同事拿，只存在這支手機）。事故分頁可以按「在地圖上看事故熱點」，看哪裡事故比較多。' },
+    { id: 'recform', t: '填寫紀錄', d: '新增事故的表單',
+      s: ['填線路和桿號，點選事故類型（沒有的類型可以自己加入）', '填發生時間；處理完再填完成時間', '位置三選一：電力座標、貼上座標或 Google 地圖連結、「用我現在的位置」或「在地圖上點選」', '寫備註、加照片，最後按「儲存」'],
+      img: ['recform'], tip: '按儲存會先存在這支手機，有訊號就自動上傳；沒訊號也不會不見。' },
+    { id: 'pending', t: '待上傳與備份', d: '沒訊號時存在手機的紀錄',
+      s: ['有還沒上傳的紀錄或照片時，畫面會出現「⏳ N 筆待上傳」', '點它可以「立即上傳」', '要換手機或怕資料不見，按「匯出備份」存成檔案；在別支手機按「匯入備份檔」放回來，同一筆不會重複'],
+      img: [], tip: '這個按鈕只有在有資料還沒上傳時才會出現，所以沒有附圖。' },
+    { id: 'trk', t: '行車軌跡', d: '記錄今天開車走過的路',
+      s: ['☰ → 「軌跡」', '按 [1]「開始記錄軌跡」，記錄中可以暫停', '記完的軌跡會列在「已存的軌跡」，可以在地圖上顯示、匯出 GPX 檔、刪除'],
+      img: ['trk'], tip: '記錄時螢幕要保持開著；手機不支援時，畫面會教你暫時把自動鎖定改成「永不」。' },
+    { id: 'off', t: '離線資料', d: '進山區、沒訊號前先下載',
+      s: ['在有 Wi‑Fi 的地方，☰ → 「離線資料」', '選縣市，點要下載的行政區（可以選很多個，跨縣市也可以）', '按「下載」，下載好之後沒訊號也看得到電桿和街道', '手機空間不夠時，按「清除離線資料」'],
+      img: ['off'], tip: '底圖（電子地圖、空照圖）不會下載，沒訊號時底圖可能空白，但電桿和街道照常顯示。資料每月更新，有網路時會自動換新。' },
+    { id: 'links', t: '停復電查詢、路燈查詢', d: '連到外部網站',
+      s: ['☰ 更多頁裡按 [1]「台電停復電查詢（天然災害）」', '或按 [2]「路燈查詢」', '會另開一個網頁，看完切回來就好'],
+      img: ['links'] },
+    { id: 'ss', t: '搜尋統計', d: '管理的同事用，一般不用開',
+      s: ['☰ → 「搜尋統計」', '看大家最常查哪些桿和路段；一般使用不需要開，你的搜尋一樣會匿名計入'],
+      img: ['ss'] }
+  ]}
+];
+function body(it){
+  return '<div class="hx-b"><ol>' + it.s.map(x => '<li>' + fmt(x) + '</li>').join('') + '</ol>'
+    + (it.tip ? '<p class="hx-tip">' + fmt(it.tip) + '</p>' : '')
+    + it.img.map(f => '<figure><img loading="lazy" decoding="async" alt="' + esc(it.t) + ' 畫面" data-src="help/' + f + '.webp"' + (DIM[f] ? ' width="' + DIM[f][0] + '" height="' + DIM[f][1] + '"' : '') + '><figcaption>紅框數字對應上面的步驟</figcaption></figure>').join('')
+    + '</div>';
+}
+function openHelp(){
+  const ov = $('overlay'); if(!ov) return;
+  ov.innerHTML = '<div class="modal layers help" role="dialog" aria-modal="true" aria-label="使用說明"><div class="sheet">'
+    + '<div class="lh"><b>使用說明</b><span class="hint" style="margin:0"></span><button class="btn ghost hx-x" type="button" data-hx="close" aria-label="關閉使用說明">✕</button></div>'
+    + '<input type="search" id="hxQ" placeholder="搜尋功能，例如 量距、導航、離線" autocomplete="off" aria-label="搜尋功能">'
+    + '<div class="lbody" id="hxBody">'
+    + '<p class="hx-intro">點標題展開步驟和圖片。圖上的紅框數字，對應步驟裡的數字。</p>'
+    + '<div class="hx-toc">' + H.map((g, i) => '<button type="button" data-hxc="' + i + '">' + esc(g.c) + '</button>').join('') + '</div>'
+    + H.map((g, i) => '<h3 class="hx-cat" id="hxc' + i + '">' + esc(g.c) + '</h3>' + g.items.map(it => '<details class="hx-it" data-k="' + esc((g.c + it.t + it.d + it.s.join('') + (it.tip || '')).toLowerCase()) + '"><summary><span class="hx-t">' + esc(it.t) + '</span><span class="hx-d">' + esc(it.d) + '</span></summary>' + body(it) + '</details>').join('')).join('')
+    + '<p class="hx-none" id="hxNone" hidden>找不到這個功能，換個字試試看。</p>'
+    + '<p class="hx-foot">有問題或想加功能，請找管理的同事。</p>'
+    + '</div></div></div>';
+  const m = ov.firstChild, bd = $('hxBody');
+  const close = () => { ov.innerHTML = ''; document.removeEventListener('keydown', key); };
+  const key = e => { if(e.key === 'Escape') close(); };
+  document.addEventListener('keydown', key);
+  // 展開時才載入圖片，省流量
+  m.addEventListener('toggle', e => {
+    const d = e.target; if(!d.open || !d.classList || !d.classList.contains('hx-it')) return;
+    d.querySelectorAll('img[data-src]').forEach(im => { im.src = im.dataset.src; im.removeAttribute('data-src'); });
+  }, true);
+  m.addEventListener('click', e => {
+    if(e.target === m) return close();
+    if(e.target.closest('[data-hx="close"]')) return close();
+    const c = e.target.closest('[data-hxc]');
+    if(c){ const h = $('hxc' + c.dataset.hxc); if(h) bd.scrollTop = h.offsetTop - bd.offsetTop - 4; }
+  });
+  $('hxQ').addEventListener('input', () => {
+    const q = $('hxQ').value.trim().toLowerCase(), its = bd.querySelectorAll('.hx-it');
+    let n = 0;
+    let first = null;
+    its.forEach(d => { const hit = !q || d.dataset.k.includes(q); d.hidden = !hit; if(hit){ n++; if(!first || (q && !first.querySelector('.hx-t').textContent.toLowerCase().includes(q) && d.querySelector('.hx-t').textContent.toLowerCase().includes(q))) first = d; } });
+    if(q && first && !first.open) first.open = true;   // 標題最符合的那一筆自動展開
+    bd.querySelectorAll('.hx-cat').forEach(h => { let x = h.nextElementSibling, any = false; while(x && x.classList.contains('hx-it')){ if(!x.hidden) any = true; x = x.nextElementSibling; } h.hidden = !any; });
+    bd.querySelector('.hx-toc').hidden = !!q; bd.querySelector('.hx-intro').hidden = !!q;
+    $('hxNone').hidden = n > 0;
+  });
+}
+const b = $('helpBtn');
+if(b) b.addEventListener('click', openHelp);
+window.__lmHelp = { open: openHelp, data: H };
+})();
 </script>
 </body>
 </html>
