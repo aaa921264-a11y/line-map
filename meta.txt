@@ -1,0 +1,24 @@
+title: Video by ai_lazylab
+description: GitHub 上星數最多的 3 個 AI Skill 🏆
+
+🥇 mattpocock/skills｜33.9 萬星
+最紅的 Grill Me 只有 30 行，被安裝超過 170 萬次。AI 動手前會先拷問你、每題附建議答案，你點頭它才開始做
+
+🥈 obra/superpowers｜33.3 萬星
+讓 AI 照資深工程師的習慣做事：先問清楚、再拆小任務、最後檢查
+
+🥉 affaan-m/ECC｜31.6 萬星
+Claude 的全套外掛包：兩百多個現成技能、幾十個分工好的 AI 助手，還能記住你上次做到哪。作者靠這套拿下 Anthropic 黑客松冠軍，後來整套免費公開
+
+你最想裝哪一個？留言告訴我 👇
+
+（星數為 2026/12/4 GitHub 頁面數字；安裝次數來自 skills.sh）
+
+#AI工具 #Claude #GitHub #AI技巧 #工作效率
+uploader: AI 摸魚研究室
+upload_date: 20261205
+duration: None
+view_count: None
+like_count: 4674
+comment_count: 266
+webpage_url: https://www.instagram.com/reel/DgkN16XT7dS/?jplx=ajE2bHg3ZW50bmg%3D
