@@ -1,0 +1,29 @@
+title: Video by tom_ai_management
+description: 這週 GitHub 漲最快的 5 個，全是給 Claude 裝的。
+
+第 1 名一個禮拜就漲了 17,137 顆星。從第 5 名倒數：
+
+5️⃣ Superpowers（+4,770）｜先問清楚你要做什麼，再照計畫動手
+4️⃣ ECC（+5,277）｜給 Claude Code 加技能、記憶、安全檢查
+3️⃣ Matt Pocock 技能包（+5,994）｜專修 Claude Code 常犯的錯
+2️⃣ ICM Architect（+7,394）｜把流程設計成 AI 讀得懂的資料夾
+1️⃣ Orca（+17,137）｜用你自己的 Claude Code，跑一整隊機器人
+
+全部免費開源，但要用電腦裝；不用 5 個都裝，挑一個跟你工作最近的先試。
+
+💬 留言「GitHub」，送你本週漲星前 15 名清單（每個做什麼、官方連結、怎麼裝）。
+📦 想要我們剪片用的整套 AI 工具包，留言「剪輯」。
+➕ 追蹤我，每天一個老闆用得上的 AI 工具。
+
+用途照各自 GitHub 官方 README；星數是 12/09 查的。片裡的畫面是示意。
+「本週 +」是 GitHub Trending 週榜的數字；只收 README 有寫 Claude 用法的專案。
+
+#Claude #ClaudeCode #GitHub #AI工具 #一人公司
+片中貼紙人由 AI 生成。
+uploader: TOM Ai
+upload_date: 20261212
+duration: None
+view_count: None
+like_count: 35
+comment_count: 12
+webpage_url: https://www.instagram.com/reel/Dg1SuFPxFMo/?jplx=czFidjQyaG9wazFl

@@ -1,0 +1,16 @@
+[generic] Extracting URL: https://www.instagram.com/share/BAU3KPzDJ2
+[generic] BAU3KPzDJ2: Downloading webpage
+[redirect] Following redirect to https://www.instagram.com/reel/Dg1SuFPxFMo/?jplx=czFidjQyaG9wazFl
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/reel/Dg1SuFPxFMo/?jplx=czFidjQyaG9wazFl
+[Instagram] Dg1SuFPxFMo: Checking post accessibility
+[Instagram] Dg1SuFPxFMo: Downloading webpage
+[info] Dg1SuFPxFMo: Downloading 1 format(s): dash-1594623509089290v+dash-1594578135760494a
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] Destination: out/video.fdash-1594623509089290v.mp4
+[download]   0.0% of    1.96MiB at  Unknown B/s ETA Unknown[download]   0.1% of    1.96MiB at  Unknown B/s ETA Unknown[download]   0.3% of    1.96MiB at  Unknown B/s ETA Unknown[download]   0.7% of    1.96MiB at    2.50MiB/s ETA 00:00  [download]   1.5% of    1.96MiB at    3.98MiB/s ETA 00:00[download]   3.1% of    1.96MiB at    5.10MiB/s ETA 00:00[download]   6.3% of    1.96MiB at    6.81MiB/s ETA 00:00[download]  12.7% of    1.96MiB at   10.12MiB/s ETA 00:00[download]  25.4% of    1.96MiB at   13.45MiB/s ETA 00:00[download]  50.9% of    1.96MiB at   19.34MiB/s ETA 00:00[download] 100.0% of    1.96MiB at   32.63MiB/s ETA 00:00[download] 100% of    1.96MiB in 00:00:00 at 22.80MiB/s  
+[download] Destination: out/video.fdash-1594578135760494a.m4a
+[download]   0.3% of  335.50KiB at    8.04KiB/s ETA 00:41[download]   0.9% of  335.50KiB at   24.06KiB/s ETA 00:13[download]   2.1% of  335.50KiB at   56.02KiB/s ETA 00:05[download]   4.5% of  335.50KiB at  118.59KiB/s ETA 00:02[download]   9.2% of  335.50KiB at  236.32KiB/s ETA 00:01[download]  18.8% of  335.50KiB at  464.12KiB/s ETA 00:00[download]  37.9% of  335.50KiB at  897.50KiB/s ETA 00:00[download]  76.0% of  335.50KiB at    1.66MiB/s ETA 00:00[download] 100.0% of  335.50KiB at    2.16MiB/s ETA 00:00[download] 100% of  335.50KiB in 00:00:00 at 1.76MiB/s   
+[Merger] Merging formats into "out/video.mp4"
+Deleting original file out/video.fdash-1594623509089290v.mp4 (pass -k to keep)
+Deleting original file out/video.fdash-1594578135760494a.m4a (pass -k to keep)

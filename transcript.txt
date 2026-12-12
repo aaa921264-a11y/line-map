@@ -1,0 +1,24 @@
+lang=zh p=0.99 model=small dur=37s
+[0s] 這週getup撞最快的五個
+[2s] 全是給Code裝的
+[3s] 第一名最誇張
+[5s] 第五名Superpowers
+[7s] 先問清楚
+[8s] 再照計畫動手
+[10s] 第四名ECC
+[11s] Bound Cloud Code
+[13s] 裝上記憶和技能
+[15s] 第三名Maple Card
+[16s] 技能包
+[17s] 專修Code
+[18s] 常犯的錯
+[19s] 第二名ICM
+[20s] 把流程變成AI看得懂的資料夾
+[23s] 第一名Orca
+[25s] 一個禮拜
+[25s] 漲17000克星
+[27s] 讓你的Cloud Code
+[28s] 變異整對
+[31s] 有言GitHub
+[32s] 送你前15名清單
+[33s] 這支片就是用剪輯包剪的
