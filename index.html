@@ -365,6 +365,7 @@ input[type=datetime-local],input[type=number],select,textarea,.grid3 select,.gri
 .searchbar .hint{margin:0;}
 .map{height:clamp(220px, 38vh, 330px); touch-action:pan-y; cursor:default;}
 .map.unlocked{touch-action:none; cursor:grab;}
+.map > g{pointer-events:none;}   /* v10.87：重畫會換掉裡面的圖形，手指只認最外層的地圖，滑到一半才不會斷 */
 .map-wrap.unlocked{outline:2px solid var(--accent); outline-offset:-2px;}
 .legend{flex-wrap:nowrap; overflow-x:auto; white-space:nowrap; gap:14px; padding-bottom:4px; -webkit-overflow-scrolling:touch;}
 .legend i.ln{border-radius:2px; width:14px; height:4px;}
@@ -968,8 +969,9 @@ html.mfs .north-btn{top:calc(env(safe-area-inset-top,0px) + 112px);}
 (function(){
 'use strict';
 const HAS_ROADS = false;
-const SITE_BUILD = "20261211-003117";
-const SITE_VER = "v10.86";
+const SITE_BUILD = "20261216-191713";
+const SITE_VER = "v10.87";
+// v10.87 地圖滑動：iPhone 往右滑不再把整頁拖走；滑動、縮放時邊動邊補底圖；漏收「放開手指」不會再卡住
 // v10.86 全員使用統計：功能、搜尋、導航、升空車、錯誤等都匿名計入（GoatCounter 事件）,統計畫面新增「使用情形」「待改善」
 // v10.85 使用人數統計（GoatCounter）：不用 token,所有人打開網站都計入；搜尋統計畫面上方顯示人次
 // v10.84 第一次打開跳出提示框指向「使用說明」（每支手機只出現一次）
@@ -2001,7 +2003,12 @@ const LMap = {
     // selects. Press the move button to drag / pinch the map.
     const canMove = e => e.pointerType !== 'touch' || this.unlocked;
     const hint = () => { if(!hinted){ hinted = true; toast('要移動地圖，先按右上角的十字箭頭', 3500); } };
+    // v10.87：切換 App、跳出系統視窗時可能收不到「放開手指」。第一根手指碰到時，還留著的一定是舊的，先清掉，不然會一直被當成兩指縮放
+    const dropAll = () => { pts.clear(); pinch = null; };
+    document.addEventListener('visibilitychange', () => { if(document.hidden) dropAll(); });
+    window.addEventListener('pagehide', dropAll);
     svg.addEventListener('pointerdown', e => {
+      if(e.isPrimary && pts.size) dropAll();
       pts.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
       if(canMove(e)){ try{ svg.setPointerCapture(e.pointerId); }catch(err){} }
       if(pts.size === 1) moved = 0;
@@ -2081,14 +2088,22 @@ const LMap = {
     this.clampView();
     const g = this.svg.querySelector('#vg'), d = this.drawn;
     if(!g || !d){ this.req(); return; }
+    g.setAttribute('transform', this.shift(d));
+    const bmg = this.svg.querySelector('#bmg');
+    if(bmg && this.basemap){
+      // v10.87：底圖快要不夠時先補，不等手指停下來（最快每 0.12 秒一次）
+      if(!this.baseCovers() && Date.now() - this.baseAt > 120) this.syncBasemap(bmg, true);
+      else if(this.bdrawn) bmg.setAttribute('transform', this.shift(this.bdrawn));
+    }
+    clearTimeout(this.idle);
+    this.idle = setTimeout(() => this.draw(), 160);
+  },
+  // 上次畫在 d 的圖，現在要怎麼移動、縮放才對得上
+  shift(d){
     const k = d.mpp / this.mpp;
     const tx = (d.cx - this.cx - this.W / 2 * d.mpp) / this.mpp + this.W / 2;
     const ty = this.H / 2 - (d.cy - this.cy + this.H / 2 * d.mpp) / this.mpp;
-    const m = 'matrix(' + k + ' 0 0 ' + k + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')';
-    g.setAttribute('transform', m);
-    const bmg = this.svg.querySelector('#bmg'); if(bmg) bmg.setAttribute('transform', m);
-    clearTimeout(this.idle);
-    this.idle = setTimeout(() => this.draw(), 160);
+    return 'matrix(' + k + ' 0 0 ' + k + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')';
   },
   toScreen(x, y){ return [(x - this.cx) / this.mpp + this.W / 2, this.H / 2 - (y - this.cy) / this.mpp]; },
   toPlane(sx, sy){ return [this.cx + (sx - this.W / 2) * this.mpp, this.cy - (sy - this.H / 2) * this.mpp]; },
@@ -2125,7 +2140,7 @@ const LMap = {
   },
   // optional raster basemap (the locator page sets LMap.basemap = { url, maxZ, cls })
   basemap: null,
-  basemapSvg(){
+  basemapSvg(coarse, pad){
     const bm = this.basemap; if(!bm) return [];
     const W = this.W, H = this.H, n0 = 256 * 0;
     const c = [[0, 0], [W, 0], [0, H], [W, H]].map(([sx, sy]) => TPC.fromPlane(...this.toPlane(sx, sy)));
@@ -2144,29 +2159,69 @@ const LMap = {
       if((x1 - x0 + 1) * (y1 - y0 + 1) <= 90 || z <= 7) break;
       z--;
     }
+    // v10.87：縮小途中先抓粗一級的（張數少、快），停下來再換清楚的；旁邊多抓一點（pad：左上右下各幾點），滑動時才不會露出黑邊
+    if(coarse && z > 7){ z--; x0 >>= 1; x1 >>= 1; y0 >>= 1; y1 >>= 1; }
+    const vx0 = x0, vx1 = x1, vy0 = y0, vy1 = y1;
+    if(pad && !coarse && z >= 12){
+      const [l, t, r, b] = pad, o = [[-l, -t], [W + r, -t], [-l, H + b], [W + r, H + b]].map(([sx, sy]) => TPC.fromPlane(...this.toPlane(sx, sy)));
+      x0 = Math.floor(Math.min(...o.map(q => tx(q.lng, z)))); x1 = Math.floor(Math.max(...o.map(q => tx(q.lng, z))));
+      y0 = Math.floor(Math.min(...o.map(q => ty(q.lat, z)))); y1 = Math.floor(Math.max(...o.map(q => ty(q.lat, z))));
+    }
     const tiles = [];
     for(let x = x0; x <= x1; x++) for(let y = y0; y <= y1; y++){
-      const [ax, ay] = this.toScreen(...TPC.toPlane(latOf(y, z), lngOf(x, z)));
-      const [bx, by] = this.toScreen(...TPC.toPlane(latOf(y + 1, z), lngOf(x + 1, z)));
-      tiles.push({ href: bm.url.replace('{z}', z).replace('{x}', x).replace('{y}', y), x: ax - 0.3, y: ay - 0.3, w: bx - ax + 0.6, h: by - ay + 0.6 });
+      tiles.push({ href: bm.url.replace('{z}', z).replace('{x}', x).replace('{y}', y), see: x >= vx0 && x <= vx1 && y >= vy0 && y <= vy1,
+        a: TPC.toPlane(latOf(y, z), lngOf(x, z)), b: TPC.toPlane(latOf(y + 1, z), lngOf(x + 1, z)) });
     }
+    tiles.sort((p, q) => q.see - p.see);   // 看得到的先下載，旁邊的後面
     return tiles;
   },
   // the basemap lives in its own layer whose <image>s are reused between redraws:
   // only their position changes, so tiles are not fetched or decoded again (no flicker, much less work on phones)
-  syncBasemap(layer){
-    const bm = this.basemap, tiles = bm ? this.basemapSvg() : [];
+  bdrawn: null, bcov: null, baseAt: 0,
+  // 現在的畫面是不是都在已經放上去的底圖範圍內
+  baseCovers(){
+    const c = this.bcov; if(!c) return false;
+    const w = (this.W / 2 + 24) * this.mpp, h = (this.H / 2 + 24) * this.mpp;
+    return this.cx - w >= c.x0 && this.cx + w <= c.x1 && this.cy - h >= c.y0 && this.cy + h <= c.y1;
+  },
+  syncBasemap(layer, live){
+    const bm = this.basemap, coarse = !!live && !!this.bdrawn && this.mpp > this.bdrawn.mpp * 1.1;
+    // 停著時四周多抓 40 點；手指在滑時只往滑過去的方向多抓，省流量
+    let pad = [40, 40, 40, 40];
+    if(live && this.bdrawn){ const mx = (this.cx - this.bdrawn.cx) / this.mpp, my = (this.bdrawn.cy - this.cy) / this.mpp; pad = [mx < -8 ? 200 : 0, my < -8 ? 200 : 0, mx > 8 ? 200 : 0, my > 8 ? 200 : 0]; }
+    const tiles = bm ? this.basemapSvg(coarse, pad) : [];
     layer.setAttribute('class', 'base ' + (bm && bm.cls || ''));
     layer.removeAttribute('transform');
     const have = new Map(); Array.from(layer.children).forEach(el => have.set(el.getAttribute('href'), el));
     const NS = 'http://www.w3.org/2000/svg', keep = new Set();
+    const put = el => {
+      const [ax, ay] = this.toScreen(...el._a), [bx, by] = this.toScreen(...el._b);
+      el.setAttribute('x', (ax - 0.3).toFixed(1)); el.setAttribute('y', (ay - 0.3).toFixed(1)); el.setAttribute('width', (bx - ax + 0.6).toFixed(1)); el.setAttribute('height', (by - ay + 0.6).toFixed(1));
+      return bx > 0 && by > 0 && ax < this.W && ay < this.H;
+    };
     tiles.forEach(t => {
       let el = have.get(t.href);
-      if(!el){ el = document.createElementNS(NS, 'image'); el.setAttribute('href', t.href); el.setAttribute('preserveAspectRatio', 'none'); layer.appendChild(el); }
-      el.setAttribute('x', t.x.toFixed(1)); el.setAttribute('y', t.y.toFixed(1)); el.setAttribute('width', t.w.toFixed(1)); el.setAttribute('height', t.h.toFixed(1));
+      if(!el){
+        el = document.createElementNS(NS, 'image'); el._st = 'wait'; el._at = Date.now(); el._bm = bm.key;
+        el.addEventListener('load', () => { el._st = 'ok'; this.trimBase(layer); });
+        el.addEventListener('error', () => { el._st = 'bad'; });
+        layer.appendChild(el); el.setAttribute('preserveAspectRatio', 'none'); el.setAttribute('href', t.href);   // 先放上去再給網址，不然有些瀏覽器會抓兩次
+      }
+      el._a = t.a; el._b = t.b; el._see = t.see; el._old = false; put(el);
       keep.add(t.href);
     });
-    have.forEach((el, h) => { if(!keep.has(h)) el.remove(); });
+    // v10.87：舊的底圖先墊著，等新的下載好才拿掉，換縮放層級時就不會整片變黑
+    const old = Array.from(layer.children).filter(el => !keep.has(el.getAttribute('href')));
+    let n = 0;
+    old.reverse().forEach(el => { if(!bm || el._bm !== bm.key || el._st !== 'ok' || !put(el) || ++n > 80) el.remove(); else el._old = true; });
+    this.bdrawn = { cx: this.cx, cy: this.cy, mpp: this.mpp }; this.baseAt = Date.now();
+    this.bcov = tiles.length ? tiles.reduce((c, t) => ({ x0: Math.min(c.x0, t.a[0]), x1: Math.max(c.x1, t.b[0]), y0: Math.min(c.y0, t.b[1]), y1: Math.max(c.y1, t.a[1]) }), { x0: Infinity, x1: -Infinity, y0: Infinity, y1: -Infinity }) : null;
+    this.trimBase(layer);
+  },
+  trimBase(layer){
+    const els = Array.from(layer.children), now = Date.now();
+    if(els.some(el => !el._old && el._see && el._st !== 'ok' && !(el._st === 'wait' && now - el._at > 8000))) return;
+    els.forEach(el => { if(el._old) el.remove(); });
   },
   gridSvg(){
     if(!gridOn) return '';
@@ -3796,7 +3851,10 @@ function backTop(){
   if(un) return () => un.click();
   return null;
 }
+// v10.87：iPhone／iPad 沒有返回鍵，多墊一筆反而讓系統的「滑動返回」把整個畫面拖走，所以不墊，視窗用 ✕ 關
+const IS_IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 function backBoot(){
+  if(IS_IOS) return;
   document.addEventListener('pointerdown', backArm, true);
   window.addEventListener('popstate', () => {
     if(!BACK.armed) return;
