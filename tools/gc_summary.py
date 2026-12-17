@@ -13,9 +13,14 @@ TZ = datetime.timezone(datetime.timedelta(hours=8))   # 只用在 updated 時間
 # 查詢的 start/end 要用 UTC(結尾 Z),帶 +08:00 的寫法 API 會回 404
 
 
+class TempError(Exception):
+    """連線逾時、網路斷線、GoatCounter 伺服器 5xx 或一直太忙：下次排程再試就好。"""
+
+
 def get(path, params):
     key = os.environ.get('GOATCOUNTER_KEY', '').strip()
     url = API + path + '?' + urllib.parse.urlencode(params, doseq=True)
+    last = ''
     for i in range(5):
         req = urllib.request.Request(url, headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json'})
         try:
@@ -23,11 +28,35 @@ def get(path, params):
                 time.sleep(0.3)   # API 每秒最多 4 次
                 return json.load(r)
         except urllib.error.HTTPError as e:
-            if e.code == 429:
-                time.sleep(2 + i * 2)
-                continue
-            raise RuntimeError(f'GoatCounter API 錯誤 {e.code}:{e.read()[:300]!r}(網址 {url})')
-    sys.exit('GoatCounter API 一直太忙，下次再試')
+            body = e.read()[:300]
+            if e.code in (401, 403):   # 金鑰錯了或權限不夠：要人處理，照樣讓這次失敗
+                raise RuntimeError(f'GoatCounter API 錯誤 {e.code}:{body!r}(網址 {url})')
+            if e.code != 429 and e.code < 500:
+                raise RuntimeError(f'GoatCounter API 錯誤 {e.code}:{body!r}(網址 {url})')
+            last = f'HTTP {e.code}:{body!r}'
+        except (urllib.error.URLError, TimeoutError, ConnectionError, OSError, ValueError) as e:
+            last = f'{type(e).__name__}: {e}'
+        time.sleep(3 + i * 4)
+    raise TempError(f'GoatCounter API 連試 5 次都沒成功（{last}，網址 {url}）')
+
+
+def collect(base):
+    paths, hours, visits, seen = [], [0] * 24, 0, []
+    while True:
+        j = get('/stats/hits', dict(base, exclude_paths=seen) if seen else base)
+        for h in j.get('hits', []):
+            seen.append(str(h['path_id']))
+            n = int(h.get('count') or 0)
+            if h.get('event'):
+                paths.append([h['path'], h.get('title') or '', n])
+            else:
+                visits += n
+                for st in h.get('stats') or []:
+                    for i, v in enumerate((st.get('hourly') or [])[:24]):
+                        hours[i] += int(v or 0)
+        if not j.get('more') or not j.get('hits'):
+            break
+    return visits, hours, paths
 
 
 def main(out):
@@ -45,21 +74,11 @@ def main(out):
                 j = get(path, prm); print(name, '成功', json.dumps(j, ensure_ascii=False)[:300])
             except Exception as e:
                 print(name, '失敗', e)
-    paths, hours, visits, seen = [], [0] * 24, 0, []
-    while True:
-        j = get('/stats/hits', dict(base, exclude_paths=seen) if seen else base)
-        for h in j.get('hits', []):
-            seen.append(str(h['path_id']))
-            n = int(h.get('count') or 0)
-            if h.get('event'):
-                paths.append([h['path'], h.get('title') or '', n])
-            else:
-                visits += n
-                for st in h.get('stats') or []:
-                    for i, v in enumerate((st.get('hourly') or [])[:24]):
-                        hours[i] += int(v or 0)
-        if not j.get('more') or not j.get('hits'):
-            break
+    try:
+        visits, hours, paths = collect(base)
+    except TempError as e:
+        print(f'::warning::{e}。這次先保留舊的統計數字，下次排程再試。')
+        return
     paths.sort(key=lambda x: (-x[2], x[0]))
     data = {'v': 1, 'updated': datetime.datetime.now(TZ).isoformat(timespec='seconds'), 'days': DAYS,
             'visits': visits, 'hours': hours, 'paths': paths}

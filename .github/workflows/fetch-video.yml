@@ -14,8 +14,12 @@ jobs:
     steps:
       - name: Install tools
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install -q -U yt-dlp faster-whisper av
+          for i in 1 2 3; do
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg && break
+            [ "$i" = 3 ] && exit 1
+            echo "apt 暫時失敗，等 20 秒再試（第 $i 次）"; sleep 20
+          done
+          pip install -q -U "yt-dlp[default,curl-cffi]" faster-whisper av
       - name: Download
         env:
           URL: ${{ github.event.inputs.url }}
@@ -26,6 +30,10 @@ jobs:
           python3 -c "import json;d=json.load(open('out/video.info.json'));open('out/meta.txt','w').write('\n'.join(f'{k}: {d.get(k)}' for k in ['title','description','uploader','upload_date','duration','view_count','like_count','comment_count','webpage_url']))" || true
           rm -f out/video.info.json
           ls -la out
+          if ! ls out/video.* >/dev/null 2>&1; then
+            echo "::warning::沒有抓到影片檔，原因請看 yt-dlp.log（結果分支裡也有）"
+            echo "沒有抓到影片檔" >> out/source.txt
+          fi
       - name: Frames
         continue-on-error: true
         run: |
@@ -63,8 +71,11 @@ jobs:
           rm -f out/audio.wav
       - name: Push results to branch
         if: always()
+        env:
+          URL: ${{ github.event.inputs.url }}
         run: |
-          cd out
+          mkdir -p out && cd out
+          [ -f source.txt ] || echo "URL: $URL（前面步驟失敗，沒有下載）" > source.txt
           for f in video.*; do
             [ -f "$f" ] && [ "$(stat -c %s "$f")" -gt 90000000 ] && { echo "$f 太大，未上傳" >> source.txt; rm -f "$f"; }
           done
