@@ -1,0 +1,15 @@
+title: Video by icesephoon
+description: Claude 刚推出手机桌面 widget，现在是 beta 版。
+在聊天里讲你要什么，它就帮你做出来，每 15 到 60 分钟自己更新。
+我做了 3 个：今天要做的事、今天行程、今天要回复的东西。
+
+想拿 Claude Widget 安装方法和指令？留言「WIDGET」我私讯你 📩
+
+#Claude #AI工具 #AI教学 #手机技巧 #马来西亚
+uploader: Icese AI Implementer
+upload_date: 20261216
+duration: None
+view_count: None
+like_count: 19
+comment_count: 7
+webpage_url: https://www.instagram.com/reel/DhAD3_2MLAs/?knvt=MWV1c3lmYm9tOHAxMQ%3D%3D
