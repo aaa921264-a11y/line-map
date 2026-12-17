@@ -94,7 +94,7 @@ self.addEventListener('fetch', e => {
     return;
   }
   const key = u.origin + u.pathname;   // 不管 ?t= 之類的參數
-  const fresh = /index\.json$/.test(u.pathname) || (ph && /[inr]/.test(ph[1]));   // 會變動的:有網路就用最新的
+  const fresh = /index\.json$/.test(u.pathname) || u.pathname.startsWith(BASE + 'help/') || (ph && /[inr]/.test(ph[1]));   // 會變動的:有網路就用最新的（v10.88 說明圖片也是，改版重拍後才看得到新圖）
   e.respondWith(caches.open(V).then(async k => {
     const hit = await k.match(key);
     const net = fetch(req).then(r => { if(r.ok){ const c = r.clone(); e.waitUntil(k.put(key, c)); } return r; });

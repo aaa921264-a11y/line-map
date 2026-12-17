@@ -494,7 +494,7 @@ body{margin:0}
 .qh-foot{display:flex; flex-wrap:wrap; align-items:center; gap:8px; padding:10px; font-size:14px;}
 .qh-foot label{display:flex; align-items:center; gap:6px; flex:1; min-width:12em;}
 .qh-foot input{width:20px; height:20px; accent-color:var(--accent);}
-.qh-foot select{padding:6px;}
+.qh-foot select{padding:6px; width:auto;}   /* v10.88 排成一行，展開後說明文字才不會被切掉 */
 .qh-clear{background:none; border:0; color:var(--danger); font:inherit; cursor:pointer; padding:6px;}
 .qh-note{margin:0 10px 10px!important; font-size:12px;}
 .map .recent path{fill:#f59e0b; stroke:#fff; stroke-width:1.5;}
@@ -823,6 +823,26 @@ html.fm .lm-panel:is([data-tab="more"],[data-tab="todo"],[data-tab="trk"]) > .mo
 html.fm #placePanel .navgrp .btn{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
 html.fm #placePanel .navgrp .btn[data-nav="pick"]{border-left-color:#fff6;}
 @media (max-width:389.98px){html.fm .searchbar .sb-row input{font-size:16px; padding-left:4px; padding-right:0;} html.fm .searchbar .scope-bar .btn{padding:0 7px;}}
+/* v10.88 手機右側只留「定位」，其他工具收進下面的小箭頭 */
+.map-ctl #ctlMore{display:none;}
+html.fm:not(.mfs) .map-ctl #ctlMore{display:flex; position:relative; z-index:0; height:44px; border:0; background:none; box-shadow:none; color:var(--fg);}
+html.fm:not(.mfs) .map-ctl #ctlMore::before{content:""; position:absolute; z-index:-1; inset:4px 8px; border-radius:18px; background:var(--surface); border:1px solid var(--line); box-shadow:0 2px 6px rgba(0,0,0,.22);}
+#ctlMore svg{transition:transform .18s;}
+#ctlMore[aria-expanded="true"] svg{transform:rotate(180deg);}
+@media (prefers-reduced-motion:reduce){#ctlMore svg{transition:none;}}
+html.fm:not(.mfs) .map-wrap:not(.ctl-open) :is(#baseBtn,#measBtn,#recentBtn,#zoomFit,#gridBtn){display:none!important;}
+html.fm:not(.mfs) .map-ctl :is(#baseBtn,#recentBtn,#zoomFit,#gridBtn){position:absolute; right:0; top:108px;}
+html.fm:not(.mfs) .map-ctl #recentBtn{top:228px;}
+html.fm:not(.mfs) .map-ctl #zoomFit{top:288px;}
+html.fm:not(.mfs) .map-ctl #gridBtn{top:348px;}
+html.fm:not(.mfs) .meas-btn{top:calc(var(--sb-top, env(safe-area-inset-top,0px) + 8px) + var(--sb-h, 60px) + 178px);}
+/* 矮的手機排成兩欄，才不會被下面的卡片蓋到 */
+@media (max-height:739.98px){
+  html.fm:not(.mfs) .meas-btn{top:calc(var(--sb-top, env(safe-area-inset-top,0px) + 8px) + var(--sb-h, 60px) + 118px); right:calc(max(8px, env(safe-area-inset-right,0px)) + 58px);}
+  html.fm:not(.mfs) .map-ctl #recentBtn{top:168px;}
+  html.fm:not(.mfs) .map-ctl #zoomFit{top:168px; right:58px;}
+  html.fm:not(.mfs) .map-ctl #gridBtn{top:228px;}
+}
 /* v10.65 導航時地圖跟著行進方向轉動(--rot 由程式設定在 #mapWrap) */
 .map.rotating{position:absolute!important; left:var(--rx,0px); top:var(--ry,0px); width:var(--rd,100%)!important; height:var(--rd,100%)!important; flex:none!important; margin:0!important; transform:rotate(var(--rot,0deg)); transform-origin:50% 50%; will-change:transform;}
 .map.rotating text:not(.rlbl){transform-box:fill-box; transform-origin:center; transform:rotate(var(--unrot,0deg));}
@@ -911,6 +931,7 @@ html.mfs .north-btn{top:calc(env(safe-area-inset-top,0px) + 112px);}
       <button type="button" id="followBtn" aria-pressed="true" aria-label="跟著我的位置" title="跟著我的位置">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
       </button>
+      <button type="button" id="ctlMore" aria-expanded="false" aria-label="展開地圖工具" title="地圖工具"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9.5 6 6 6-6"/></svg></button>
       <button type="button" id="recentBtn" aria-pressed="true" aria-label="顯示/隱藏最近搜尋的桿" title="最近搜尋的桿"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></button>
       <button type="button" id="baseBtn" aria-label="切換底圖" title="切換底圖"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 3 8l9 5 9-5-9-5z"/><path d="m3 13 9 5 9-5"/></svg></button>
       <button type="button" id="zoomIn" aria-label="放大">＋</button>
@@ -969,8 +990,9 @@ html.mfs .north-btn{top:calc(env(safe-area-inset-top,0px) + 112px);}
 (function(){
 'use strict';
 const HAS_ROADS = false;
-const SITE_BUILD = "20261216-191713";
-const SITE_VER = "v10.87";
+const SITE_BUILD = "20261217-223618";
+const SITE_VER = "v10.88";
+// v10.88 手機右側只留「定位」，底圖、量距、最近、全螢幕、格線收進小箭頭（#ctlMore）；最近搜尋的設定收進清單的「更多」
 // v10.87 地圖滑動：iPhone 往右滑不再把整頁拖走；滑動、縮放時邊動邊補底圖；漏收「放開手指」不會再卡住
 // v10.86 全員使用統計：功能、搜尋、導航、升空車、錯誤等都匿名計入（GoatCounter 事件）,統計畫面新增「使用情形」「待改善」
 // v10.85 使用人數統計（GoatCounter）：不用 token,所有人打開網站都計入；搜尋統計畫面上方顯示人次
@@ -4483,7 +4505,7 @@ const gcPct = (a, b) => b ? Math.round(a / b * 100) + '%' : '—';
 const GC_FN = { 'ss=open': '搜尋統計', 'rec=open': '巡視紀錄', 'act=bkroute': '升空車路線', 'act=follow': '回到我的位置', 'act=unsel': '關閉電桿卡片', 'act=show-pole': '看電桿',
   'bk=run': '升空車：開始導航', 'bk=close': '升空車：關閉', 'bk=find': '升空車：找目的地', 'nav=go': '導航', 'nav=pick': '選導航 App', 'tab=map': '分頁：地圖', 'tab=todo': '分頁：待處理',
   'tab=trk': '分頁：軌跡', 'tab=more': '分頁：更多', 'm=mode': '量距離：換模式', 'm=clear': '量距離：清除', 'm=undo': '量距離：上一步', 'm=done': '量距離：完成', 'hh=open': '使用說明',
-  'todo': '加入待處理', 'gcrep': '回報位置不對', '#qGo': '搜尋：找', '#followBtn': '定位按鈕', '#baseBtn': '換底圖', '#measBtn': '量距離', 'copy': '複製電力座標', 'oa=go': '離線資料：下載' };
+  'todo': '加入待處理', 'gcrep': '回報位置不對', '#qGo': '搜尋：找', '#followBtn': '定位按鈕', '#baseBtn': '換底圖', '#ctlMore': '展開地圖工具', 'hmore': '最近搜尋：更多', '#measBtn': '量距離', 'copy': '複製電力座標', 'oa=go': '離線資料：下載' };
 const gcFnName = (k, t) => GC_FN[k] || (t && t !== k ? t : k.replace(/^btn=/, ''));
 function gcUseHtml(){
   if(GCS_ERR === 'wait') return '<div class="empty">全員統計剛開始，第一次整理完（約 1 小時內）就會出現。</div>';
@@ -5432,12 +5454,12 @@ function renderHistBox(){
   box.innerHTML = lineSuggestHtml(ls) + (list.length ? '<div class="qh-sec">🕘 最近搜尋（點一下再查一次）</div>' + list.map((h, i) => '<div class="qh-row"><button type="button" class="qh-go" data-h="' + HIST.indexOf(h) + '"><i>' + icon(h.kind) + '</i>'
       + '<span>' + esc(h.label) + '</span><small>' + hhmmDay(h.t) + '</small></button>'
       + '<button type="button" class="qh-del" data-hdel="' + HIST.indexOf(h) + '" aria-label="刪除這筆">×</button></div>').join('')
-      + (all.length > 3 ? '<button type="button" class="qh-more" data-hmore>' + (histMore ? '收起' : '更多(還有 ' + (all.length - 3) + ' 筆)') + '</button>' : '')
+      + '<button type="button" class="qh-more" data-hmore aria-expanded="' + histMore + '">' + (histMore ? '收起' : all.length > 3 ? '更多（還有 ' + (all.length - 3) + ' 筆）' : '更多') + '</button>'
     : (ls.list.length ? '<p class="hint" style="margin:4px 12px 8px">沒有符合的紀錄</p>' : '<p class="hint" style="margin:8px 10px">' + (HIST.length ? '沒有符合的紀錄' : '還沒有搜尋紀錄') + '</p>'))
-    + '<div class="qh-foot"><label><input type="checkbox" id="qhOn"' + (recentOn ? ' checked' : '') + '> 地圖顯示最近搜尋的桿</label>'
+    + (!histMore || !list.length ? '' : '<div class="qh-foot"><label><input type="checkbox" id="qhOn"' + (recentOn ? ' checked' : '') + '> 地圖顯示最近搜尋的桿</label>'
     + '<select id="qhN" aria-label="顯示幾支">' + [5, 10].map(n => '<option value="' + n + '"' + (n === recentN ? ' selected' : '') + '>' + n + ' 支</option>').join('') + '</select>'
     + (HIST.length ? '<button type="button" class="qh-clear" data-hclear>清除全部</button>' : '') + '</div>'
-    + '<p class="hint qh-note">這裡的紀錄存在這支手機；找到結果的搜尋會另外上傳，供「搜尋統計」使用。</p>';
+    + '<p class="hint qh-note">這裡的紀錄存在這支手機；找到結果的搜尋會另外上傳，供「搜尋統計」使用。</p>');
   box.hidden = false;
 }
 function hhmmDay(t){ const d = new Date(t), n = new Date(); return (d.toDateString() === n.toDateString() ? '' : (d.getMonth() + 1) + '/' + d.getDate() + ' ') + hhmm(t); }
@@ -5463,6 +5485,12 @@ function initHist(){
   });
   { const gb = $('gridBtn'); gb.setAttribute('aria-pressed', gridOn ? 'true' : 'false');
     gb.addEventListener('click', () => { gridOn = !gridOn; try{ localStorage.setItem('lm:gridOn', gridOn ? '1' : '0'); }catch(e){} gb.setAttribute('aria-pressed', gridOn ? 'true' : 'false'); LMap.req(); toast(gridOn ? '顯示圖號格線' : '隱藏圖號格線'); }); }
+  // v10.88：右側工具展開／收起；按了量距或碰到地圖就自動收起來
+  { const cm = $('ctlMore'), wrap = $('mapWrap');
+    const setCtl = v => { wrap.classList.toggle('ctl-open', v); cm.setAttribute('aria-expanded', String(v)); cm.setAttribute('aria-label', v ? '收起地圖工具' : '展開地圖工具'); };
+    cm.addEventListener('click', () => { setCtl(!wrap.classList.contains('ctl-open')); window.dispatchEvent(new Event('resize')); });
+    $('map').addEventListener('pointerdown', () => setCtl(false));
+    ['measBtn', 'zoomFit'].forEach(id => $(id).addEventListener('click', () => setCtl(false))); }
   $('recentBtn').addEventListener('click', () => { setRecentOn(!recentOn); toast(recentOn ? '顯示最近搜尋的桿' : '隱藏最近搜尋的桿'); });
   setRecentOn(recentOn);
 }
@@ -6055,8 +6083,8 @@ const DIM = {"layout":[600,1298],"gps":[600,1298],"follow":[420,600],"search":[6
 const H = [
   { c: '開始使用', items: [
     { id: 'layout', t: '畫面介紹', d: '第一次打開先認識每個地方',
-      s: ['[1] 縣市：選擇要在哪個縣市搜尋', '[2] 線路：開關地圖上要顯示的線路，數字是目前開了幾條', '[3] 使用說明：就是這份說明', '[4] 更多（☰）：待處理、巡視紀錄、軌跡、離線資料等功能都在這裡', '[5] 搜尋框：輸入桿號、圖號座標、路名或地址', '[6] 右側按鈕：定位、底圖、量距、最近、全螢幕、格線'],
-      img: ['layout'], tip: '地圖用一根手指拖曳移動，兩根手指拉開或捏合放大縮小；點一下電桿就會出現電桿卡片。' },
+      s: ['[1] 縣市：選擇要在哪個縣市搜尋', '[2] 線路：開關地圖上要顯示的線路，數字是目前開了幾條', '[3] 使用說明：就是這份說明', '[4] 更多（☰）：待處理、巡視紀錄、軌跡、離線資料等功能都在這裡', '[5] 搜尋框：輸入桿號、圖號座標、路名或地址', '[6] 定位：回到你的位置', '[7] 小箭頭：按了會展開底圖、量距、最近、全螢幕、格線；再按一次，或碰一下地圖就收起來'],
+      img: ['layout'], tip: '地圖用一根手指拖曳移動，兩根手指拉開或捏合放大縮小；點一下電桿就會出現電桿卡片。iPhone 要關掉視窗，請按 ✕ 或「完成」，不要從螢幕邊緣往右滑。電腦版的按鈕會全部直接顯示，沒有小箭頭。' },
     { id: 'gps', t: '開啟定位', d: '讓地圖顯示你的位置',
       s: ['打開網站會跳出「開啟定位」視窗，按 [1]「開啟定位」', '手機會問「是否允許取用位置」，請選「允許」', '地圖出現藍點，並自動打開離你 500 公尺內的所有線路'],
       img: ['gps'], tip: '視窗關掉了想再開：按右邊的「未定位」鈕。手機一直沒跳出詢問，請到手機設定把瀏覽器的「定位服務」打開。' },
@@ -6081,10 +6109,10 @@ const H = [
       s: ['按搜尋框左上的縣市鈕（例如「桃園市 ▾」）', '點要找的縣市；要全台一起找就點「全部縣市」', '之後搜尋、線路建議和線路清單只會出現這個縣市'],
       img: ['scope'], tip: '已經開在地圖上的線路不會被關掉。' },
     { id: 'hist', t: '最近搜尋紀錄', d: '查過的桿再查一次',
-      s: ['點一下空白的搜尋框，下面會出現 [1] 最近搜尋', '點其中一筆就再查一次；右邊 ✕ 刪掉一筆，「清除全部」全部刪除', '可以勾選「地圖顯示最近搜尋的桿」，並選要顯示幾支'],
+      s: ['點一下空白的搜尋框，下面會出現 [1] 最近搜尋', '點其中一筆就再查一次；右邊 ✕ 刪掉一筆', '按 [2]「更多」會列出其他紀錄，也可以勾選「地圖顯示最近搜尋的桿」、選要顯示幾支，或按「清除全部」'],
       img: ['hist'], tip: '紀錄只存在這支手機。' },
     { id: 'recent', t: '地圖上的最近搜尋標記', d: '地圖上的橘色數字標記',
-      s: ['查過的桿在地圖上會有橘色數字標記，1 是最近查的', '按右邊 [1]「最近」可以顯示或隱藏這些標記'],
+      s: ['查過的桿在地圖上會有橘色數字標記，1 是最近查的', '按右邊 [1] 小箭頭展開，再按 [2]「最近」，可以顯示或隱藏這些標記'],
       img: ['recent'] }
   ]},
   { c: '電桿卡片', items: [
@@ -6111,18 +6139,18 @@ const H = [
   ]},
   { c: '地圖操作', items: [
     { id: 'base', t: '換底圖', d: '電子地圖、空照圖或不顯示',
-      s: ['按右邊 [1]「底圖」', '每按一次輪流切換：電子地圖 → 空照圖 → 不顯示底圖，畫面下方會提示目前是哪一種'],
-      img: ['base'], tip: '預設不顯示底圖，地圖最快。底圖要有網路，看過的區域會存在手機。' },
+      s: ['按右邊 [1] 小箭頭展開，再按 [2]「底圖」', '每按一次輪流切換：電子地圖 → 空照圖 → 不顯示底圖，畫面下方會提示目前是哪一種'],
+      img: ['base'], tip: '預設不顯示底圖，地圖最快。底圖要有網路，看過的區域會存在手機。訊號慢時，滑動後邊緣可能晚一點才出現。' },
     { id: 'full', t: '全螢幕', d: '把搜尋列和下方面板藏起來',
-      s: ['按右邊「全螢幕」，地圖佔滿整個畫面，右邊多出放大（＋）縮小（－）鈕', '按上方 [1]「✕ 離開全螢幕」回到原本畫面'],
+      s: ['按右邊小箭頭展開，再按「全螢幕」，地圖佔滿整個畫面，右邊多出放大（＋）縮小（－）鈕', '按上方 [1]「✕ 離開全螢幕」回到原本畫面'],
       img: ['full'] },
     { id: 'grid', t: '圖號格線', d: '在地圖上顯示圖號格線和座標字母',
-      s: ['按右邊 [1]「格線」，地圖出現圖號格線和座標字母（例如 GC、HD）', '再按一次就關掉'],
+      s: ['按右邊 [1] 小箭頭展開，再按 [2]「格線」，地圖出現圖號格線和座標字母（例如 GC、HD）', '再按一次就關掉'],
       img: ['grid'], tip: '格線預設是關的，開過之後這支手機會記住。' }
   ]},
   { c: '量距離', items: [
     { id: 'meas', t: '量兩支桿的距離', d: '點 2～3 支電桿算距離',
-      s: ['按右邊 [1]「量距」', '在地圖上點第一支電桿，再點第二支（最多三支）', '[2] 上方會寫出兩點的直線距離，點電桿時還會寫出沿著線路的距離', '「退一步」取消上一個點、「清除」重來、「改自由點」可以點地圖上任何位置，量完按「完成」'],
+      s: ['按右邊 [1] 小箭頭展開，再按「量距」', '在地圖上點第一支電桿，再點第二支（最多三支）', '[2] 上方會寫出兩點的直線距離，點電桿時還會寫出沿著線路的距離', '「退一步」取消上一個點、「清除」重來、「改自由點」可以點地圖上任何位置，量完按「完成」'],
       img: ['meas'], tip: '要量的電桿所在的線路要先開著，才點得到。' }
   ]},
   { c: '升空車路線', items: [
