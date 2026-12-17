@@ -1,0 +1,21 @@
+title: 3.6K views · 23 reactions | 一个命令让ClaudeCode更省 你什么都用 Opus，就是在白烧你的 token 🔥 Anthropic 官方有一个 advisor 设定：Claude Code 打一个 /advisor，Sonnet 做主力写代码，Opus 当军师，只在写 plan、修重复 error、最后检查的时候出手。 搜文件、读网页这种小事，再交给 Haiku 跑的 subagents。 贵的模型只用在重要的地方，东西一样好，额度撑久很多。 留言 “CLAUDE”，我把设定方法 send 给你 👇 #ClaudeCode #ClaudeAI #Opus #AI工具 #省钱 | Aaron Chew - Ai Made Simple
+description: 一个命令让ClaudeCode更省
+
+你什么都用 Opus，就是在白烧你的 token 🔥
+
+Anthropic 官方有一个 advisor 设定：Claude Code 打一个 /advisor，Sonnet 做主力写代码，Opus 当军师，只在写 plan、修重复 error、最后检查的时候出手。
+
+搜文件、读网页这种小事，再交给 Haiku 跑的 subagents。
+
+贵的模型只用在重要的地方，东西一样好，额度撑久很多。
+
+留言 “CLAUDE”，我把设定方法 send 给你 👇
+
+#ClaudeCode #ClaudeAI #Opus #AI工具 #省钱
+uploader: Aaron Chew - Ai Made Simple
+upload_date: 20261217
+duration: 43.818
+view_count: 1535
+like_count: None
+comment_count: None
+webpage_url: https://m.facebook.com/watch/?v=2569265090227151&_rdr

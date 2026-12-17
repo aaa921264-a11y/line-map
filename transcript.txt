@@ -1,0 +1,26 @@
+lang=zh p=0.98 model=small dur=44s
+[0s] 如果你什麼都用Clot or PERS
+[2s] 你根本就是在掃你的Token
+[4s] 用Antropiq這個Official的設定
+[6s] 你的用量可以掃一半甚至更多
+[8s] 你只要跑這一個命令
+[9s] Clot就會按照工作
+[11s] 同時用它的三個模型
+[13s] 貴的模型負責想
+[14s] 便宜的模型負責做
+[16s] 所以SONET會變成你的主力Coder
+[18s] 寫代名 跑代碼 都是它
+[20s] OperS當它的Advisor
+[21s] 只在你們的地方觸手
+[23s] 像是寫Plan
+[24s] 使用一個一直跑回來的Error
+[26s] 或者做完之後
+[27s] 幫你檢查
+[28s] 還有它會用HighCode
+[29s] 幫你的Subagent處理搜尋文件
+[32s] 讀網頁這些小事情
+[34s] 這樣OperS只跑在重要的地方
+[36s] 你的Token會用得少很多
+[38s] 如果你要完整的Setup Guide
+[39s] CommenClot我直接把 link 送給你
+[42s] See you next time
