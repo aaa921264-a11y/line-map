@@ -42,11 +42,20 @@ def get(path, params):
 
 
 def collect(base):
-    paths, hours, visits, seen = [], [0] * 24, 0, []
-    while True:
-        j = get('/stats/hits', dict(base, exclude_paths=seen) if seen else base)
+    # 分頁：把已拿到的 path_id 用逗號串成一個 exclude_paths。
+    # (以前用重複的 exclude_paths=…&exclude_paths=…,GoatCounter 只認第一個，
+    #  事件超過 100 個後每頁都拿回同一批，網址越滾越長，最後被斷線或回 404。)
+    paths, hours, visits, seen = [], [0] * 24, 0, set()
+    for page in range(1, 51):
+        prm = dict(base, exclude_paths=','.join(sorted(seen))) if seen else base
+        j = get('/stats/hits', prm)
+        new = 0
         for h in j.get('hits', []):
-            seen.append(str(h['path_id']))
+            pid = str(h['path_id'])
+            if pid in seen:
+                continue
+            seen.add(pid)
+            new += 1
             n = int(h.get('count') or 0)
             if h.get('event'):
                 paths.append([h['path'], h.get('title') or '', n])
@@ -55,8 +64,11 @@ def collect(base):
                 for st in h.get('stats') or []:
                     for i, v in enumerate((st.get('hourly') or [])[:24]):
                         hours[i] += int(v or 0)
-        if not j.get('more') or not j.get('hits'):
+        if not j.get('more') or not new:
+            if j.get('more') and not new:
+                print('::warning::GoatCounter 分頁沒有新資料，先用已拿到的部分')
             break
+    print(f'查了 {page} 頁，共 {len(seen)} 個路徑')
     return visits, hours, paths
 
 
