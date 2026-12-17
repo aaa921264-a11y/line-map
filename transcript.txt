@@ -1,0 +1,34 @@
+lang=zh p=0.99 model=small dur=50s
+[0s] 我現在用Clockhold幫我做的Landing Page
+[3s] 已經沒有人可以看得出來是AI做的了
+[5s] 因為我裝了一個免費的skill
+[7s] 叫Impactable
+[8s] 開源的
+[8s] GitHub上已經超過10萬個Star sale
+[11s] 它幫我做三件事情
+[12s] 第一 它給Clockhold一套設計的規則
+[14s] 還有一份禁用的清單
+[16s] 那種卡片裡面一套卡片的
+[18s] 米色底等等這種AI位
+[21s] 它直接不會用
+[22s] 然後第二個
+[23s] 它有Audit和Polish這些指令
+[25s] 我做好一個Page
+[25s] 打一個Audit
+[26s] 它就告訴我哪有問題
+[28s] 再Polish一下
+[29s] 整個Page就乾淨很多了
+[30s] 最後一個也是最強的
+[32s] Live Moon
+[33s] 我在網站上點任何一個部分
+[35s] 它就給我幾個新的版本
+[37s] 我選一個就可以了
+[38s] 它還會找出
+[38s] 所有60多種的設計問題
+[41s] Clockhold Codex Cursor都可以去用
+[43s] 你的AI不是不會設計
+[44s] 只是沒有對的規則
+[46s] 想到這個skill
+[47s] 你可以留言
+[47s] Design 我把Ling送給你
+[49s] See you next time
