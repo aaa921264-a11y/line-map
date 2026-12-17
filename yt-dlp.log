@@ -1,0 +1,15 @@
+[generic] Extracting URL: https://www.facebook.com/share/v/1ALFnB5NRU/?mibextid=wwXIfr
+[generic] ?mibextid=wwXIfr: Downloading webpage
+[redirect] Following redirect to https://www.facebook.com/reel/1721845146220243/?fs=e&mibextid=wwXIfr&rdid=NumCMt0BjwitRmZe&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2Fv%2F1ALFnB5NRU%2F%3Fmibextid%3DwwXIfr
+[facebook:reel] Extracting URL: https://www.facebook.com/reel/1721845146220243/?fs=e&mibextid=wwXIfr&rdid=NumCMt0BjwitRmZe&share_...%3Fmibextid%3DwwXIfr
+[facebook] Extracting URL: https://m.facebook.com/watch/?v=1721845146220243&_rdr
+[facebook] 1721845146220243: Downloading webpage
+[info] 1721845146220243: Downloading 1 format(s): 3645265272315920v+3644056819103432a
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] Destination: out/video.f3645265272315920v.mp4
+[download]   0.0% of   30.16MiB at  Unknown B/s ETA Unknown[download]   0.0% of   30.16MiB at   15.36KiB/s ETA 33:30  [download]   0.0% of   30.16MiB at   35.74KiB/s ETA 14:23[download]   0.0% of   30.16MiB at   76.49KiB/s ETA 06:43[download]   0.1% of   30.16MiB at  113.50KiB/s ETA 04:31[download]   0.2% of   30.16MiB at  144.69KiB/s ETA 03:32[download]   0.4% of   30.16MiB at  200.50KiB/s ETA 02:33[download]   0.8% of   30.16MiB at  308.16KiB/s ETA 01:39[download]   1.7% of   30.16MiB at  500.71KiB/s ETA 01:00[download]   3.3% of   30.16MiB at  839.96KiB/s ETA 00:35[download]   6.6% of   30.16MiB at    1.42MiB/s ETA 00:19[download]  13.3% of   30.16MiB at    2.49MiB/s ETA 00:10[download]  26.5% of   30.16MiB at    4.44MiB/s ETA 00:04[download]  39.8% of   30.16MiB at    6.26MiB/s ETA 00:02[download]  53.1% of   30.16MiB at    8.00MiB/s ETA 00:01[download]  66.3% of   30.16MiB at    9.70MiB/s ETA 00:01[download]  79.6% of   30.16MiB at   11.35MiB/s ETA 00:00[download]  92.8% of   30.16MiB at   12.87MiB/s ETA 00:00[download] 100.0% of   30.16MiB at   13.63MiB/s ETA 00:00[download] 100% of   30.16MiB in 00:00:02 at 10.11MiB/s  
+[download] Destination: out/video.f3644056819103432a.m4a
+[download]   0.0% of    3.84MiB at  Unknown B/s ETA Unknown[download]   0.1% of    3.84MiB at   15.30KiB/s ETA 04:16  [download]   0.2% of    3.84MiB at   35.60KiB/s ETA 01:50[download]   0.4% of    3.84MiB at   76.18KiB/s ETA 00:51[download]   0.8% of    3.84MiB at  113.85KiB/s ETA 00:34[download]   1.6% of    3.84MiB at  144.22KiB/s ETA 00:26[download]   3.2% of    3.84MiB at  200.12KiB/s ETA 00:19[download]   6.5% of    3.84MiB at  307.24KiB/s ETA 00:11[download]  13.0% of    3.84MiB at  499.25KiB/s ETA 00:06[download]  26.0% of    3.84MiB at  837.58KiB/s ETA 00:03[download]  52.1% of    3.84MiB at    1.41MiB/s ETA 00:01[download] 100.0% of    3.84MiB at    2.40MiB/s ETA 00:00[download] 100% of    3.84MiB in 00:00:02 at 1.72MiB/s   
+[Merger] Merging formats into "out/video.mp4"
+Deleting original file out/video.f3645265272315920v.mp4 (pass -k to keep)
+Deleting original file out/video.f3644056819103432a.m4a (pass -k to keep)
