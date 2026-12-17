@@ -14,7 +14,7 @@ TZ = datetime.timezone(datetime.timedelta(hours=8))   # 只用在 updated 時間
 
 
 class TempError(Exception):
-    """連線逾時、網路斷線、GoatCounter 伺服器 5xx 或一直太忙：下次排程再試就好。"""
+    """連線逾時、斷線、GoatCounter 偶發的 404／5xx 或一直太忙：下次排程再試就好。"""
 
 
 def get(path, params):
@@ -31,7 +31,8 @@ def get(path, params):
             body = e.read()[:300]
             if e.code in (401, 403):   # 金鑰錯了或權限不夠：要人處理，照樣讓這次失敗
                 raise RuntimeError(f'GoatCounter API 錯誤 {e.code}:{body!r}(網址 {url})')
-            if e.code != 429 and e.code < 500:
+            # 404:同一個網址別的時候查得到，GoatCounter 偶爾會回 404,當成暫時錯誤重試
+            if e.code not in (404, 429) and e.code < 500:
                 raise RuntimeError(f'GoatCounter API 錯誤 {e.code}:{body!r}(網址 {url})')
             last = f'HTTP {e.code}:{body!r}'
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError, ValueError) as e:
