@@ -1,0 +1,19 @@
+title: Video by chaskawu
+description: 聽說蘋果想封殺這個 GitHub 專案，它已經破萬顆星 ??
+ 
+平常要做 iPhone App，得用蘋果的 Xcode，而 Xcode 只能裝在 Mac 上。
+ 
+xtool 是免費的開源工具，在 Windows 或 Linux 上就能做一樣的事
+不用 Mac，整套免費，程式碼公開。
+ 
+留言「iPhone」，我把連結跟安裝步驟傳給你 📲
+ 
+來源：github.com/xtool-org/xtool
+#ai一分鐘懂 #iPhone開發 #swift #開源 #ai工具
+uploader: AI 小白｜Chaskawu
+upload_date: 20261217
+duration: None
+view_count: None
+like_count: 621
+comment_count: 242
+webpage_url: https://www.instagram.com/reel/DhDg58iCyR2/?gwpx=MWpycDBocWs4Z2V1Mw%3D%3D

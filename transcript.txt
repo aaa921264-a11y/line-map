@@ -1,0 +1,22 @@
+lang=zh p=1.00 model=small dur=40s
+[0s] 聽說蘋果想封殺這個Gitub專案
+[2s] 它已經破萬顆星了
+[4s] 蘋果為什麼會在意
+[6s] 平常你想做自己的iPhone App
+[7s] 得用蘋果的開發軟體X-Code
+[9s] 而X-Code只能裝在Mac上
+[11s] 沒有Mac就做不了iPhone App
+[14s] 但有人做了一個免費工具叫X-Tour
+[16s] 在Windows或Linux電腦上就能做一樣的事
+[19s] 你用Swift寫App
+[20s] 就是蘋果自己在用的程式語言
+[22s] X-Tour會把你的程式變成真正的iPhone App
+[25s] 用你的App上號簽名
+[26s] 讓手機信任它
+[28s] 再用傳輸線直接裝進iPhone
+[30s] 不用Mac
+[31s] 不用買櫃的筆電
+[32s] 整套免費
+[33s] 程式碼也公開給所有人看
+[35s] 留言iPhone
+[36s] 我把連結跟安裝步驟串給你
