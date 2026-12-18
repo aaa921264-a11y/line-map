@@ -1,0 +1,3 @@
+lang=pt p=0.99 model=small dur=41s
+[5s] Toma já, está na mãozinha
+[19s] Até logo, eu ruto, eu ruto, eu ruto
