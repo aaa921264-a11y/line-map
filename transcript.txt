@@ -1,0 +1,2 @@
+lang=en p=0.27 model=small dur=22s
+[7s] Thank you for watching!
