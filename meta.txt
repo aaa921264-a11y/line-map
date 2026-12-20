@@ -1,0 +1,23 @@
+title: 1K views · 292 reactions | NVIDIA 這次太誇張了！除了5500億參數的 AI 大腦，竟然還提供免費 API！ NVIDIA 搭配免費開源工具 OpenCode 能讓 NVIDIA 負責思考、OpenCode 負責執行🔥 - 不管是開發網站、製作管理工具、撰寫程式碼 甚至測試及修復錯誤，都能讓它協助你完成 而且不需要購買高階顯卡，就能直接在雲端體驗！ 我已經幫大家整理好： 🔗 NVIDIA 免費 API 取得方式 💻 OpenCode 工具連結 📖 完整安裝教學 留言「NVIDIA」，我直接把完整操作筆記分享給你！😎 #nvi̇di̇a #黃仁勳 #claude #codex #免費 | Lynexaai
+description: NVIDIA 這次太誇張了！除了5500億參數的 AI 大腦，竟然還提供免費 API！ NVIDIA 
+
+搭配免費開源工具 OpenCode
+能讓 NVIDIA 負責思考、OpenCode 負責執行🔥
+-
+不管是開發網站、製作管理工具、撰寫程式碼
+甚至測試及修復錯誤，都能讓它協助你完成
+而且不需要購買高階顯卡，就能直接在雲端體驗！
+
+我已經幫大家整理好：
+🔗 NVIDIA 免費 API 取得方式
+💻 OpenCode 工具連結
+📖 完整安裝教學
+留言「NVIDIA」，我直接把完整操作筆記分享給你！😎
+#nvi̇di̇a #黃仁勳 #claude #codex #免費
+uploader: Lynexaai
+upload_date: 20261218
+duration: 47.6
+view_count: 17268
+like_count: None
+comment_count: None
+webpage_url: https://m.facebook.com/watch/?v=1860417925103236&_rdr
