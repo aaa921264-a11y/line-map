@@ -1,0 +1,29 @@
+title: 27K views · 182 reactions | Chris Tate 在 10 月 31 日介紹了 Vercel Labs 開源的 agent-desktop，一個讓 AI agent 操作整台電腦的指令工具。發布貼文裡說，它就像 agent-browser，只是管的是整台電腦。 官方 demo 裡，三個 AI 在同一台電腦上一起工作，真正的滑鼠一動都沒動。三個 AI 共用一台電腦，為什麼不會搶你的滑鼠？ 一般讓 AI 操作電腦，是先截圖，再讓模型猜要點哪個像素。agent-desktop 的 README 寫，它不看截圖，改讀作業系統的無障礙樹。 README 寫，畫面上每個能按的東西，都會拿到一個編號。agent 指定編號去點，點完再看一次，確認結果。 README 寫，多數動作在背景進行，不移你的滑鼠，也不搶視窗；CONCEPTS.md 註明，Windows 上打字等少數動作例外。每個 agent 有自己的游標，可以一起移動。 CONCEPTS.md 寫，真正按下去的那一下，還是要排隊輪流。 它也有限制，以下照 11 月 2 日讀到的 AGENTS.md、README、docs/install.md 與 CONCEPTS.md。它本身沒有內建 AI，要接你自己的 agent。Mac、Windows、Linux 都能用，但 Mac 要先開「輔助使用」權限，Linux 的游標顯示也只支援 X11。 我的看法是，不用等大廠，一個開源指令，就能讓你自己的 agent 去操作沒有 API 的軟體。它怎麼避免點錯，我在長片裡拆開講。 AI 跟你共用一台電腦，先要做到不搶你的滑鼠。 📱 訂閱我的 YouTube 頻道 indiehack in #AI代理 #開源 #AI工具 | Ming Cheng Ho
+description: Chris Tate 在 10 月 31 日介紹了 Vercel Labs 開源的 agent-desktop，一個讓 AI agent 操作整台電腦的指令工具。發布貼文裡說，它就像 agent-browser，只是管的是整台電腦。
+
+官方 demo 裡，三個 AI 在同一台電腦上一起工作，真正的滑鼠一動都沒動。三個 AI 共用一台電腦，為什麼不會搶你的滑鼠？
+
+一般讓 AI 操作電腦，是先截圖，再讓模型猜要點哪個像素。agent-desktop 的 README 寫，它不看截圖，改讀作業系統的無障礙樹。
+
+README 寫，畫面上每個能按的東西，都會拿到一個編號。agent 指定編號去點，點完再看一次，確認結果。
+
+README 寫，多數動作在背景進行，不移你的滑鼠，也不搶視窗；CONCEPTS.md 註明，Windows 上打字等少數動作例外。每個 agent 有自己的游標，可以一起移動。
+
+CONCEPTS.md 寫，真正按下去的那一下，還是要排隊輪流。
+
+它也有限制，以下照 11 月 2 日讀到的 AGENTS.md、README、docs/install.md 與 CONCEPTS.md。它本身沒有內建 AI，要接你自己的 agent。Mac、Windows、Linux 都能用，但 Mac 要先開「輔助使用」權限，Linux 的游標顯示也只支援 X11。
+
+我的看法是，不用等大廠，一個開源指令，就能讓你自己的 agent 去操作沒有 API 的軟體。它怎麼避免點錯，我在長片裡拆開講。
+
+AI 跟你共用一台電腦，先要做到不搶你的滑鼠。
+
+📱 訂閱我的 YouTube 頻道 indiehack in
+
+#AI代理 #開源 #AI工具
+uploader: Ming Cheng Ho
+upload_date: 20261103
+duration: 57.256
+view_count: 11821
+like_count: None
+comment_count: None
+webpage_url: https://m.facebook.com/watch/?v=1484120510446868&_rdr
