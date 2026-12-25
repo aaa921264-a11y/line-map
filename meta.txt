@@ -1,0 +1,21 @@
+title: Video by aarongpt.ai
+description: 免费GitHub神器干掉APIkey
+
+没有 API、不想付钱买 scraping 工具，网站的资料一样拿得到 🔑
+
+GitHub 上这个免费开源的 Reverse API Engineer，会照抄网站跟后台拿资料的方式，帮你写好一个 API。
+
+装进 Claude Code，讲一句「这个网站、我要这些资料」，它就自己做完。
+
+做竞争对手研究、接旧系统的客户，突然变得很简单。
+
+Follow 我看更多 Claude Code 实用玩法，记得 save 起来
+
+#ClaudeCode #GitHub #AI工具 #AIMarketing #开源
+uploader: Aaron Chew | Ai Made Simple
+upload_date: 20261224
+duration: None
+view_count: None
+like_count: 458
+comment_count: 4
+webpage_url: https://www.instagram.com/reel/DhUB4ywgCOM/?avpt=aWhpc2VpenMweGYw
