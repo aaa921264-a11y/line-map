@@ -994,7 +994,7 @@ html.mfs .north-btn{top:calc(env(safe-area-inset-top,0px) + 112px);}
 (function(){
 'use strict';
 const HAS_ROADS = false;
-const SITE_BUILD = "20261224-170000";
+const SITE_BUILD = "20261226-100000";
 const SITE_VER = "v10.88";
 // v10.88 手機右側只留「定位」，底圖、量距、最近、全螢幕、格線收進小箭頭（#ctlMore）；最近搜尋的設定收進清單的「更多」
 // v10.87 地圖滑動：iPhone 往右滑不再把整頁拖走；滑動、縮放時邊動邊補底圖；漏收「放開手指」不會再卡住
@@ -3638,6 +3638,15 @@ function applyMut(d, m){
   else if(m.op === 'note+') d[m.key] = [m.v].concat((d[m.key] || []).filter(x => x.id !== m.v.id)).sort((a, b) => b.at - a.at);
   else if(m.op === 'ph+'){ const fs = new Set(m.v.map(e => e.f)); d[m.key] = m.v.concat((d[m.key] || []).filter(x => !fs.has(x.f))).sort((a, b) => b.at - a.at); }
 }
+// v10.91:待上傳操作只准寫已知的資料檔和照片路徑（匯入別人給的備份檔時，不能藉此改或刪 Pole-photo 的其他檔案）
+const OB_MUT_PATH = /^(r\/(acc|settings)\.json|r\/(log|pat)\/[0-9-]*\.json|r\/trk\/[A-Za-z0-9_-]+\.json|[in]\/[0-9a-f]{3}\.json)$/;
+const OB_FILE_PATH = /^[pt]\/[A-Za-z0-9_.-]+\.jpg$/;
+const OB_OPS = ['set', 'del', 'assign', 'field', 'acclink', 'note+', 'ph+'];
+function obOpOk(o){
+  if(!o || typeof o.opId !== 'string' || !o.opId || !Array.isArray(o.muts)) return false;
+  if(!o.muts.every(m => m && typeof m.path === 'string' && OB_MUT_PATH.test(m.path) && OB_OPS.indexOf(m.op) >= 0)) return false;
+  return (o.files || []).every(f => f && typeof f.path === 'string' && OB_FILE_PATH.test(f.path));
+}
 // 同一個檔案的修改合成一次（同一個月份的日誌「新增」和「接續」不會互相蓋掉）
 function obEdits(muts){
   const by = {}, order = [];
@@ -3645,6 +3654,7 @@ function obEdits(muts){
   return order.map(path => ({ path, mutate: d => by[path].forEach(m => applyMut(d, m)) }));
 }
 async function obSend(op){
+  if(!obOpOk(op)) throw new Error('這筆資料的存放位置不在允許範圍，已擋下，請刪除這筆');
   const files = [];
   for(const f of op.files || []) files.push({ path: f.path, b64: f.b64 || ghB64(new Uint8Array(await f.blob.arrayBuffer())) });
   const out = await ghCommit(op.msg, files, obEdits(op.muts || []));
@@ -3740,12 +3750,13 @@ function obImportPick(done){
   const inp = document.createElement('input'); inp.type = 'file'; inp.accept = '.json,application/json'; inp.style.display = 'none';
   inp.addEventListener('change', async () => {
     const f = inp.files && inp.files[0]; inp.remove(); if(!f) return;
-    let n = 0;
+    let n = 0, skip = 0;
     try{
       const j = JSON.parse(await f.text());
       if(!j || j.kind !== 'outbox' || !Array.isArray(j.ops)) throw new Error('bad');
       for(const o of j.ops){
         if(!o || !o.opId || !Array.isArray(o.muts)) continue;
+        if(!obOpOk(o)){ skip++; continue; }
         const files = (o.files || []).map(x => {
           const bin = atob(x.b64 || ''), u8 = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
           return { path: x.path, blob: new Blob([u8], { type: 'image/jpeg' }) };
@@ -3753,7 +3764,7 @@ function obImportPick(done){
         await obPut(Object.assign({}, o, { files, lock: 0, err: '' })); n++;
       }
     }catch(e){ toast('這個檔不是待上傳的備份檔', 5000); return; }
-    await obBadge(); toast('已匯入 ' + n + ' 筆，有訊號會自動上傳', 5000); obSoon(1500);
+    await obBadge(); toast('已匯入 ' + n + ' 筆，有訊號會自動上傳' + (skip ? '。另有 ' + skip + ' 筆位置不合規定，已略過' : ''), 5000); obSoon(1500);
     if(done) done();
   });
   document.body.appendChild(inp); inp.click();
