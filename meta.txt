@@ -1,0 +1,28 @@
+title: 7.3K views · 44 reactions | X 上一篇獲得超過 2,000 次收藏的長文介紹了純 Rust 打造的輕量 3D 建模引擎 Forma——專案現已正式更名為 Sculta，GitHub 累積超過 3.8 萬顆星，目標就是取代笨重的無頭版 Blender，讓 AI 代理用極低成本做出精準 3D 模型。 差距有多大？官方基準測試拿無頭版 Blender 5.3 與 Sculta 對比： 1️⃣ 資源大瘦身：Blender 安裝體積 953 MB、峰值記憶體 223 MB、冷啟動匯出要 1,306.8 毫秒；Sculta 最新 WASM 版僅 2.96 MB、記憶體壓在 6 到 14 MB（省 16 到 36 倍），8 個模型基準測試平均只要 15.3 毫秒（快 77 到 89 倍）。 2️⃣ 為 AI 重寫語法：傳統腳本靠數字編號選面，一做布林切割就容易失敗。Sculta 改用宣告式管線與語意選取，出錯自動回滾。跨 9 家實驗室 12 個模型實測 6 種零件，3 次內通過率從 Blender 的 79.1% 拉高到 95.5%，總完成 Token 省下 3.49 倍（Claude Opus 5.5 省 12.77 倍）。 3️⃣ 2 分鐘接上 Claude：只要電腦有 Node.js，在 MCP 設定加上 1 行 npx 指令，就能多出計算、檢查、回滾、匯出 4 個工具（Schema 僅 3,842 位元組），並支援 GLB、3MF、USDZ、STEP 與 SVG 轉 3D 等 20 種格式。 不過它專攻無頭幾何建模與匯出，不負責 Blender 的角色動畫或光線追蹤渲染；官方也提醒只從 GitHub 與 npm 官方來源下載。 你想叫 AI 幫你做出什麼 3D 零件或網頁小模型？留言告訴我 👇 原始貼文：https://x.com/oliviscusAI/status/2136398115724747124 GitHub（Sculta）：https://github.com/wrong-nebula/sculta 基準報告：https://github.com/wrong-nebula/sculta/blob/main/docs/EXTENDED_BENCHMARK_REPORT.md 相關比較貼文：https://x.com/bndrw88/status/2134160684900602063 畫面取自上述貼文與官方專案圖檔；英文原文為本片節錄並附中譯，觀點屬原作者。 想學更多 AI：10倍學院 https://10xboost.org/?utm_source=facebook&utm_medium=social&utm_campaign=boring #AI #3D建模 #Claude #MCP #Rust #開源專案 #Blender #科技趨勢 | 10xboost AndyLin
+description: X 上一篇獲得超過 2,000 次收藏的長文介紹了純 Rust 打造的輕量 3D 建模引擎 Forma——專案現已正式更名為 Sculta，GitHub 累積超過 3.8 萬顆星，目標就是取代笨重的無頭版 Blender，讓 AI 代理用極低成本做出精準 3D 模型。
+
+差距有多大？官方基準測試拿無頭版 Blender 5.3 與 Sculta 對比：
+1️⃣ 資源大瘦身：Blender 安裝體積 953 MB、峰值記憶體 223 MB、冷啟動匯出要 1,306.8 毫秒；Sculta 最新 WASM 版僅 2.96 MB、記憶體壓在 6 到 14 MB（省 16 到 36 倍），8 個模型基準測試平均只要 15.3 毫秒（快 77 到 89 倍）。
+2️⃣ 為 AI 重寫語法：傳統腳本靠數字編號選面，一做布林切割就容易失敗。Sculta 改用宣告式管線與語意選取，出錯自動回滾。跨 9 家實驗室 12 個模型實測 6 種零件，3 次內通過率從 Blender 的 79.1% 拉高到 95.5%，總完成 Token 省下 3.49 倍（Claude Opus 5.5 省 12.77 倍）。
+3️⃣ 2 分鐘接上 Claude：只要電腦有 Node.js，在 MCP 設定加上 1 行 npx 指令，就能多出計算、檢查、回滾、匯出 4 個工具（Schema 僅 3,842 位元組），並支援 GLB、3MF、USDZ、STEP 與 SVG 轉 3D 等 20 種格式。
+
+不過它專攻無頭幾何建模與匯出，不負責 Blender 的角色動畫或光線追蹤渲染；官方也提醒只從 GitHub 與 npm 官方來源下載。
+
+你想叫 AI 幫你做出什麼 3D 零件或網頁小模型？留言告訴我 👇
+
+原始貼文：https://x.com/oliviscusAI/status/2136398115724747124
+GitHub（Sculta）：https://github.com/wrong-nebula/sculta
+基準報告：https://github.com/wrong-nebula/sculta/blob/main/docs/EXTENDED_BENCHMARK_REPORT.md
+相關比較貼文：https://x.com/bndrw88/status/2134160684900602063
+畫面取自上述貼文與官方專案圖檔；英文原文為本片節錄並附中譯，觀點屬原作者。
+
+想學更多 AI：10倍學院 https://10xboost.org/?utm_source=facebook&utm_medium=social&utm_campaign=boring
+
+#AI #3D建模 #Claude #MCP #Rust #開源專案 #Blender #科技趨勢
+uploader: 10xboost AndyLin
+upload_date: 20261227
+duration: 141.291
+view_count: 3414
+like_count: None
+comment_count: None
+webpage_url: https://m.facebook.com/watch/?v=1192577090363625&_rdr
