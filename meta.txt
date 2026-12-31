@@ -1,0 +1,15 @@
+title: Video by brewbytes.ai
+description: 留言「API」，我私訊把上手指南發給你。
+
+網站沒有 API？那就讓 AI 自己學一個，學會了，其他 AI 也能直接拿去用 🔌
+
+追蹤 @brewbytes.ai，每天喝一口最新 AI 資訊 ☕
+
+ #AIAgent #開源工具
+uploader: BrewBytes AI | AI工程師•本地AI基礎設施•科技與金融分析|企業諮詢
+upload_date: 20261107
+duration: None
+view_count: None
+like_count: 1155
+comment_count: 1610
+webpage_url: https://www.instagram.com/reel/DfbmRynvVB9/?evlk=dnhib2MwZWJ0MDI2

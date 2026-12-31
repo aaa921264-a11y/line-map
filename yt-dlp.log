@@ -1,0 +1,16 @@
+[generic] Extracting URL: https://www.instagram.com/share/HDJsX1VjS
+[generic] HDJsX1VjS: Downloading webpage
+[redirect] Following redirect to https://www.instagram.com/reel/DfbmRynvVB9/?evlk=dnhib2MwZWJ0MDI2
+[Instagram] Setting up session
+[Instagram] Extracting URL: https://www.instagram.com/reel/DfbmRynvVB9/?evlk=dnhib2MwZWJ0MDI2
+[Instagram] DfbmRynvVB9: Checking post accessibility
+[Instagram] DfbmRynvVB9: Downloading JSON metadata
+[info] DfbmRynvVB9: Downloading 1 format(s): dash-2719369611900365v+dash-2719319468572046a
+[info] Writing video metadata as JSON to: out/video.info.json
+[download] Destination: out/video.fdash-2719369611900365v.mp4
+[download]   0.0% of    2.44MiB at    3.19KiB/s ETA 13:04[download]   0.1% of    2.44MiB at    9.55KiB/s ETA 04:21[download]   0.3% of    2.44MiB at   22.28KiB/s ETA 01:51[download]   0.6% of    2.44MiB at   47.71KiB/s ETA 00:52[download]   1.2% of    2.44MiB at   98.41KiB/s ETA 00:25[download]   2.5% of    2.44MiB at  197.91KiB/s ETA 00:12[download]   5.1% of    2.44MiB at  398.48KiB/s ETA 00:05[download]  10.2% of    2.44MiB at  790.82KiB/s ETA 00:02[download]  20.4% of    2.44MiB at    1.53MiB/s ETA 00:01[download]  40.9% of    2.44MiB at    3.03MiB/s ETA 00:00[download]  81.8% of    2.44MiB at    6.00MiB/s ETA 00:00[download] 100.0% of    2.44MiB at    7.30MiB/s ETA 00:00[download] 100% of    2.44MiB in 00:00:00 at 5.83MiB/s   
+[download] Destination: out/video.fdash-2719319468572046a.m4a
+[download]   0.2% of  421.52KiB at  719.43KiB/s ETA 00:00[download]   0.7% of  421.52KiB at    1.77MiB/s ETA 00:00[download]   1.7% of  421.52KiB at    3.70MiB/s ETA 00:00[download]   3.6% of  421.52KiB at    7.23MiB/s ETA 00:00[download]   7.4% of  421.52KiB at   10.06MiB/s ETA 00:00[download]  14.9% of  421.52KiB at   12.61MiB/s ETA 00:00[download]  30.1% of  421.52KiB at   18.68MiB/s ETA 00:00[download]  60.5% of  421.52KiB at   24.76MiB/s ETA 00:00[download] 100.0% of  421.52KiB at   27.61MiB/s ETA 00:00[download] 100% of  421.52KiB in 00:00:00 at 5.56MiB/s   
+[Merger] Merging formats into "out/video.mp4"
+Deleting original file out/video.fdash-2719319468572046a.m4a (pass -k to keep)
+Deleting original file out/video.fdash-2719369611900365v.mp4 (pass -k to keep)
