@@ -1,0 +1,23 @@
+lang=zh p=1.00 model=small dur=32s
+[0s] Adobe的天塌了
+[2s] 有人把他的招牌軟體從頭重做
+[4s] 變成免費的網頁版
+[6s] 它叫Everything
+[7s] 修圖不用再開Photoshop
+[9s] 剪片不用再開Premiere
+[11s] 做Logo不用再開Illustrator
+[13s] 打開網頁就能用
+[14s] 不用下載也不用登錄
+[16s] 做完直接存
+[17s] 沒有浮水印
+[18s] Adobe全套原價一個月2000三
+[21s] 它免費
+[22s] 但最誇張的是這個
+[23s] 它不只挑戰Adobe
+[25s] AutoCAD
+[26s] Zoom
+[26s] Notion
+[27s] 快50種付費軟體
+[29s] 它都重做了一遍
+[30s] 留言軟體
+[31s] 我把連結傳給你
