@@ -1,0 +1,18 @@
+title: Video by folderming
+description: 댓글에 [게임] 남기면 앵무새 게임 프롬프트 보내드려요 👇
+
+점 하나에서 시작해 20단계까지,
+마지막엔 대작 게임 화면이 돼요 ㄷㄷ
+
+Claude에 Higgsfield MCP를 연결하고
+프롬프트를 넣으면 이런 게임 영상을 만들 수 있어요.
+
+제작지원 @higgsfield.ai
+#HiggsfieldCreator #클로드게임
+uploader: 폴더밍 | AI 디자인 · 영상편집
+upload_date: 20261229
+duration: None
+view_count: None
+like_count: 333
+comment_count: 136
+webpage_url: https://www.instagram.com/reel/DhjGVRjyWWn/?dmpr=ZDJubHpneG1hcmhy
